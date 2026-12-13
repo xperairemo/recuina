@@ -72,15 +72,15 @@ export function CommentSection({
       aria-label="Notas y comentarios de la comunidad"
       className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E7E2DA] shadow-sm space-y-6"
     >
-      <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+      <div className="flex flex-col items-start sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
         <div className="flex items-center gap-2.5">
-          <MessageSquare className="w-5 h-5 text-[#4A6B53]" />
+          <MessageSquare className="w-5 h-5 text-[#4A6B53] shrink-0" />
           <h2 className="font-serif text-xl sm:text-2xl text-[#23211E]">
             Notas y consejos de cocina
           </h2>
         </div>
 
-        <span className="text-xs font-medium text-[#6B665F] bg-[#FAF8F5] px-3 py-1 rounded-full border border-[#E7E2DA]">
+        <span className="text-xs font-medium text-[#6B665F] bg-[#FAF8F5] px-3 py-1 rounded-full border border-[#E7E2DA] shrink-0">
           {comments.length} {comments.length === 1 ? "comentario" : "comentarios"}
         </span>
       </div>
