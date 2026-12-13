@@ -461,7 +461,10 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
 
         <div className="space-y-3">
           {ingredients.map((ing, idx) => (
-            <div key={idx} className="flex gap-2 items-center">
+            <div
+              key={idx}
+              className="flex flex-col sm:flex-row gap-2 sm:items-center p-3 sm:p-0 rounded-xl sm:rounded-none bg-stone-50/70 sm:bg-transparent border border-stone-200/70 sm:border-0"
+            >
               <input
                 type="text"
                 required
@@ -470,37 +473,39 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
                   handleIngredientChange(idx, "name", e.target.value)
                 }
                 placeholder="Ingrediente (ej. Tomate triturado)"
-                className="flex-1 px-4 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
+                className="w-full sm:flex-1 min-w-0 px-4 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
               />
-              <input
-                type="number"
-                step="any"
-                min={0}
-                value={ing.quantity}
-                onChange={(e) =>
-                  handleIngredientChange(idx, "quantity", e.target.value)
-                }
-                placeholder="Cant."
-                className="w-24 px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm text-center"
-              />
-              <input
-                type="text"
-                value={ing.unit}
-                onChange={(e) =>
-                  handleIngredientChange(idx, "unit", e.target.value)
-                }
-                placeholder="Unidad (g, ml)"
-                className="w-28 px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
-              />
-              <button
-                type="button"
-                onClick={() => handleRemoveIngredient(idx)}
-                disabled={ingredients.length === 1}
-                className="p-2 text-stone-400 hover:text-red-600 disabled:opacity-30 disabled:hover:text-stone-400 transition-colors"
-                title="Eliminar ingrediente"
-              >
-                ✕
-              </button>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  step="any"
+                  min={0}
+                  value={ing.quantity}
+                  onChange={(e) =>
+                    handleIngredientChange(idx, "quantity", e.target.value)
+                  }
+                  placeholder="Cant."
+                  className="flex-1 sm:w-24 min-w-0 px-3 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm text-center"
+                />
+                <input
+                  type="text"
+                  value={ing.unit}
+                  onChange={(e) =>
+                    handleIngredientChange(idx, "unit", e.target.value)
+                  }
+                  placeholder="Unidad (g, ml)"
+                  className="flex-1 sm:w-28 min-w-0 px-3 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveIngredient(idx)}
+                  disabled={ingredients.length === 1}
+                  className="p-2 text-stone-400 hover:text-red-600 disabled:opacity-30 disabled:hover:text-stone-400 transition-colors shrink-0"
+                  title="Eliminar ingrediente"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           ))}
         </div>

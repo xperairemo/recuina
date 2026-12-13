@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { CookingPot, Plus } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { LoginButton } from "@/components/auth/login-button";
 import { LogoutButton } from "@/components/auth/logout-button";
@@ -13,8 +14,8 @@ export async function Header() {
         {/* Izquierda: Logotipo */}
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-stone-200/60 border border-stone-300/80 flex items-center justify-center text-stone-700 text-lg">
-              🍲
+            <div className="w-10 h-10 rounded-full bg-[#E3EBE5] border border-[#4A6B53]/25 flex items-center justify-center text-[#2F4435] group-hover:bg-[#d7e3da] transition-colors">
+              <CookingPot className="w-5 h-5 stroke-[1.75]" />
             </div>
             <span className="text-2xl sm:text-3xl font-serif font-medium text-[#23211E] tracking-tight">
               Recuina
@@ -36,7 +37,8 @@ export async function Header() {
                 href="/recetas/nueva"
                 className="hidden sm:inline-flex items-center gap-2 bg-[#2F4435] hover:bg-[#3D5844] text-white px-5 py-2.5 rounded-full text-sm font-medium transition-colors shadow-sm"
               >
-                <span>+</span> Añadir receta
+                <Plus className="w-4 h-4" />
+                <span>Añadir receta</span>
               </Link>
 
               {/* Tarjeta de Usuario */}
