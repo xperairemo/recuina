@@ -10,11 +10,11 @@ export async function Header() {
 
   return (
     <header className="border-b border-[#E7E2DA] bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-50 w-full">
-      <div className="w-full px-6 lg:px-8 h-18 py-3 flex items-center justify-between">
+      <div className="w-full px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
         {/* Izquierda: Logotipo */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-full bg-[#E3EBE5] border border-[#4A6B53]/25 flex items-center justify-center text-[#2F4435] group-hover:bg-[#d7e3da] transition-colors">
+            <div className="w-10 h-10 rounded-full bg-[#E3EBE5] border border-[#4A6B53]/25 flex items-center justify-center text-[#2F4435] group-hover:bg-[#d7e3da] transition-colors shrink-0">
               <CookingPot className="w-5 h-5 stroke-[1.75]" />
             </div>
             <span className="text-2xl sm:text-3xl font-serif font-medium text-[#23211E] tracking-tight">
@@ -23,19 +23,19 @@ export async function Header() {
           </Link>
         </div>
 
-        {/* Centro: Lema visual */}
-        <div className="hidden md:block text-sm text-[#6B665F]">
+        {/* Centro: Lema visual (solo visible cuando hay espacio suficiente sin apretar) */}
+        <div className="hidden xl:block text-sm text-[#6B665F] whitespace-nowrap">
           Tu cocina, en buena compañía.
         </div>
 
         {/* Derecha: Acciones y Perfil */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           {session?.user ? (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
               {/* Botón Añadir Receta */}
               <Link
                 href="/recetas/nueva"
-                className="hidden sm:inline-flex items-center gap-2 bg-[#2F4435] hover:bg-[#3D5844] text-white px-5 py-2.5 rounded-full text-sm font-medium transition-colors shadow-sm"
+                className="hidden sm:inline-flex items-center gap-2 bg-[#2F4435] hover:bg-[#3D5844] text-white px-5 py-2.5 rounded-full text-sm font-medium transition-colors shadow-sm whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>Añadir receta</span>
@@ -50,10 +50,10 @@ export async function Header() {
                     width={36}
                     height={36}
                     referrerPolicy="no-referrer"
-                    className="w-9 h-9 rounded-full border border-stone-300 object-cover"
+                    className="w-9 h-9 rounded-full border border-stone-300 object-cover shrink-0"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-stone-200 text-stone-700 font-semibold text-xs flex items-center justify-center border border-stone-300">
+                  <div className="w-9 h-9 rounded-full bg-stone-200 text-stone-700 font-semibold text-xs flex items-center justify-center border border-stone-300 shrink-0">
                     {session.user.name?.charAt(0).toUpperCase() ?? "U"}
                   </div>
                 )}
