@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useRef } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -9,6 +9,7 @@ import {
   uploadRecipeImageAction,
 } from "@/server/actions/recipe.actions";
 import { RecipeInput } from "@/lib/validations/recipe";
+import { compressRecipeImage } from "@/lib/image-compressor";
 
 type FormErrors = Record<string, string[]>;
 
@@ -40,7 +41,7 @@ interface RecipeFormProps {
 export function RecipeForm({ initialData }: RecipeFormProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
 
@@ -75,6 +76,8 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
     initialData?.imageUrl ?? null
   );
   const [imageError, setImageError] = useState<string | null>(null);
+  const [imageInfo, setImageInfo] = useState<string | null>(null);
+  const [isCompressingImage, setIsCompressingImage] = useState(false);
 
   // Arrays dinámicos
   const [ingredients, setIngredients] = useState<
@@ -95,33 +98,57 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
       : [{ instruction: "" }]
   );
 
-  // Manejo de selección de imagen
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Manejo de selección y compresión automática de imagen
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageError(null);
+    setImageInfo(null);
     const file = e.target.files?.[0];
     if (!file) return;
-
-    if (file.size > 2 * 1024 * 1024) {
-      setImageError("La imagen supera el límite de 2 MB.");
-      return;
-    }
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setImageError("Formato no compatible. Elige JPG, PNG o WebP.");
       return;
     }
 
-    if (previewUrl && previewUrl.startsWith("blob:")) {
-      URL.revokeObjectURL(previewUrl);
+    if (file.size > 15 * 1024 * 1024) {
+      setImageError("El archivo original supera el máximo permitido de 15 MB.");
+      return;
     }
 
-    setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    try {
+      setIsCompressingImage(true);
+      const optimizedFile = await compressRecipeImage(file);
+
+      if (optimizedFile.size > 2 * 1024 * 1024) {
+        setImageError(
+          "Incluso tras optimizarla, la imagen supera los 2 MB. Prueba con otra fotografía."
+        );
+        return;
+      }
+
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      setSelectedFile(optimizedFile);
+      setPreviewUrl(URL.createObjectURL(optimizedFile));
+
+      const finalSizeKb = Math.round(optimizedFile.size / 1024);
+      setImageInfo(`Lista para subir (${finalSizeKb} KB optimizados).`);
+    } catch {
+      setImageError(
+        "No se pudo procesar la fotografía seleccionada. Inténtalo con otra imagen."
+      );
+    } finally {
+      setIsCompressingImage(false);
+    }
   };
 
   const handleRemoveImage = () => {
     setSelectedFile(null);
     setExistingImageUrl(null);
+    setImageError(null);
+    setImageInfo(null);
     if (previewUrl) {
       if (previewUrl.startsWith("blob:")) {
         URL.revokeObjectURL(previewUrl);
@@ -170,12 +197,15 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
   };
 
   // Envío del formulario
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isCompressingImage || isSubmitting) return;
+
     setFormError(null);
     setFieldErrors({});
+    setIsSubmitting(true);
 
-    startTransition(async () => {
+    try {
       let finalImageUrl: string | null = existingImageUrl;
 
       // Si el usuario adjuntó una fotografía nueva, la subimos primero a Storage
@@ -233,8 +263,11 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
       } else {
         router.push("/");
       }
-      router.refresh();
-    });
+    } catch {
+      setFormError("Ocurrió un error de conexión al guardar. Inténtalo de nuevo.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -260,6 +293,7 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
             <div className="mt-1 flex items-center gap-4">
               {previewUrl ? (
                 <div className="relative w-36 h-28 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
                     alt="Previsualización"
@@ -276,11 +310,13 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
                 </div>
               ) : (
                 <div
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={() => !isCompressingImage && fileInputRef.current?.click()}
                   className="w-36 h-28 rounded-xl border-2 border-dashed border-stone-300 hover:border-stone-400 bg-stone-50 flex flex-col items-center justify-center cursor-pointer transition-colors shrink-0 text-stone-400 hover:text-stone-600"
                 >
                   <span className="text-2xl">📷</span>
-                  <span className="text-[11px] mt-1 font-medium">Subir foto</span>
+                  <span className="text-[11px] mt-1 font-medium">
+                    {isCompressingImage ? "Optimizando..." : "Subir foto"}
+                  </span>
                 </div>
               )}
 
@@ -290,16 +326,25 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handleImageChange}
+                  disabled={isCompressingImage}
                   className="hidden"
                 />
                 <button
                   type="button"
+                  disabled={isCompressingImage}
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3.5 py-1.5 rounded-full border border-stone-300 text-stone-700 font-medium hover:bg-stone-50 transition-colors text-xs"
+                  className="px-3.5 py-1.5 rounded-full border border-stone-300 text-stone-700 font-medium hover:bg-stone-50 disabled:opacity-50 transition-colors text-xs"
                 >
-                  {previewUrl ? "Cambiar foto" : "Seleccionar archivo"}
+                  {isCompressingImage
+                    ? "Optimizando imagen..."
+                    : previewUrl
+                      ? "Cambiar foto"
+                      : "Seleccionar archivo"}
                 </button>
-                <p>JPG, PNG o WebP. Máximo 2 MB.</p>
+                <p>JPG, PNG o WebP (hasta 15 MB; se optimiza automáticamente).</p>
+                {imageInfo && (
+                  <p className="text-emerald-700 font-medium">{imageInfo}</p>
+                )}
                 {imageError && (
                   <p className="text-red-600 font-medium">{imageError}</p>
                 )}
@@ -568,10 +613,10 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
         </Link>
         <button
           type="submit"
-          disabled={isPending}
+          disabled={isSubmitting || isCompressingImage}
           className="px-8 py-2.5 rounded-full bg-[#2F4435] hover:bg-[#3D5844] text-white text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
         >
-          {isPending
+          {isSubmitting
             ? isEditMode
               ? "Guardando cambios..."
               : "Guardando receta e imagen..."
