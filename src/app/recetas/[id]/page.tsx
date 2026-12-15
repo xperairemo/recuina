@@ -60,11 +60,11 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
           </span>
         )}
 
-        <h1 className="font-serif text-3xl sm:text-5xl text-stone-900 tracking-tight leading-tight">
+        <h1 className="font-serif text-3xl sm:text-5xl text-stone-900 tracking-tight leading-tight break-words">
           {recipe.title}
         </h1>
 
-        <p className="text-stone-600 text-base sm:text-lg leading-relaxed">
+        <p className="text-stone-600 text-base sm:text-lg leading-relaxed break-words">
           {recipe.description}
         </p>
 
@@ -179,7 +179,7 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
           <h2 className="font-serif text-lg font-medium text-stone-800 flex items-center gap-2">
             <span>📖</span> Historia familiar y tradición
           </h2>
-          <p className="text-stone-700 text-sm sm:text-base leading-relaxed italic">
+          <p className="text-stone-700 text-sm sm:text-base leading-relaxed italic whitespace-pre-line break-words">
             {`"${recipe.familyStory}"`}
           </p>
         </section>
@@ -200,7 +200,9 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
                   key={ing.id}
                   className="flex items-start justify-between text-sm py-1 border-b border-stone-100 last:border-none"
                 >
-                  <span className="text-stone-800 font-medium">{ing.name}</span>
+                  <span className="text-stone-800 font-medium break-words min-w-0">
+                    {ing.name}
+                  </span>
                   {(ing.quantity || ing.unit) && (
                     <span className="text-stone-500 font-mono text-xs shrink-0 pl-2">
                       {ing.quantity ?? ""} {ing.unit ?? ""}
@@ -225,7 +227,7 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
                   <span className="w-8 h-8 rounded-full bg-[#2F4435] text-white font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">
                     {step.order ?? idx + 1}
                   </span>
-                  <p className="text-stone-700 text-sm sm:text-base leading-relaxed flex-1">
+                  <p className="text-stone-700 text-sm sm:text-base leading-relaxed flex-1 min-w-0 break-words whitespace-pre-line">
                     {step.instruction}
                   </p>
                 </li>

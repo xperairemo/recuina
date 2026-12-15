@@ -184,7 +184,7 @@ export function CommentSection({
                   )}
                 </div>
 
-                <p className="text-sm text-[#23211E] leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-[#23211E] leading-relaxed whitespace-pre-line break-words">
                   {comment.content}
                 </p>
               </li>
