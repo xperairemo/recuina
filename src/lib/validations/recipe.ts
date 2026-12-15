@@ -9,7 +9,7 @@ export const ingredientSchema = z.object({
     .string()
     .trim()
     .min(1, "El nombre del ingrediente no puede estar vacío")
-    .max(100, "El nombre del ingrediente es demasiado largo"),
+    .max(100, "El nombre del ingrediente no puede superar los 100 caracteres"),
   quantity: z.coerce
     .number({ message: "La cantidad debe ser un número" })
     .positive("La cantidad debe ser positiva")
@@ -18,7 +18,7 @@ export const ingredientSchema = z.object({
   unit: z
     .string()
     .trim()
-    .max(30, "La unidad es demasiado larga")
+    .max(30, "La unidad no puede superar los 30 caracteres")
     .optional()
     .nullable()
     .or(z.literal("")),
@@ -29,7 +29,8 @@ export const stepSchema = z.object({
   instruction: z
     .string()
     .trim()
-    .min(3, "La instrucción del paso debe tener al menos 3 caracteres"),
+    .min(3, "La instrucción del paso debe tener al menos 3 caracteres")
+    .max(1500, "Cada paso no puede superar los 1500 caracteres"),
   order: z.number().int().positive("El orden del paso debe ser mayor que 0"),
 });
 
@@ -43,7 +44,7 @@ export const recipeSchema = z.object({
     .string()
     .trim()
     .min(10, "Añade una breve descripción de al menos 10 caracteres")
-    .max(2000, "La descripción no puede superar los 2000 caracteres"),
+    .max(600, "La descripción breve no puede superar los 600 caracteres"),
   prepTime: z.coerce
     .number({ message: "Introduce el tiempo de preparación en minutos" })
     .int("Debe ser un número entero")
@@ -64,7 +65,7 @@ export const recipeSchema = z.object({
   region: z
     .string()
     .trim()
-    .max(100, "El nombre de la comarca o región es demasiado largo")
+    .max(100, "El nombre de la comarca o región no puede superar los 100 caracteres")
     .optional()
     .nullable()
     .or(z.literal("")),

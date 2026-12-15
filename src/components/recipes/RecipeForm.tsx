@@ -359,6 +359,7 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
             <input
               type="text"
               required
+              maxLength={120}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ej. Arroz caldoso con bogavante"
@@ -370,12 +371,18 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">
-              Descripción breve *
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-sm font-medium text-stone-700">
+                Descripción breve *
+              </label>
+              <span className="text-[11px] text-stone-400">
+                {description.length}/600 caracteres
+              </span>
+            </div>
             <textarea
               required
               rows={3}
+              maxLength={600}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Resume de qué trata el plato, su textura o sabor característico..."
@@ -466,6 +473,7 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
             </label>
             <input
               type="text"
+              maxLength={100}
               value={region}
               onChange={(e) => setRegion(e.target.value)}
               placeholder="Ej. Els Ports, La Plana, L'Alcoià..."
@@ -528,6 +536,7 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
               <input
                 type="text"
                 required
+                maxLength={100}
                 value={ing.name}
                 onChange={(e) =>
                   handleIngredientChange(idx, "name", e.target.value)
@@ -549,6 +558,7 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
                 />
                 <input
                   type="text"
+                  maxLength={30}
                   value={ing.unit}
                   onChange={(e) =>
                     handleIngredientChange(idx, "unit", e.target.value)
@@ -599,6 +609,7 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
               <textarea
                 required
                 rows={2}
+                maxLength={1500}
                 value={st.instruction}
                 onChange={(e) => handleStepChange(idx, e.target.value)}
                 placeholder={`Describe qué hacer en el paso ${idx + 1}...`}
