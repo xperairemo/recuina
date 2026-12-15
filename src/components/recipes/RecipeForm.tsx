@@ -457,32 +457,44 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
-                Región o Comarca
-              </label>
-              <input
-                type="text"
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                placeholder="Ej. Els Ports, La Plana, L'Alcoià..."
-                className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
-              />
-            </div>
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1">
+              Región o Comarca
+            </label>
+            <input
+              type="text"
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+              placeholder="Ej. Els Ports, La Plana, L'Alcoià..."
+              className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
+            />
+            {fieldErrors.region && (
+              <p className="mt-1 text-xs text-red-600">{fieldErrors.region[0]}</p>
+            )}
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-sm font-medium text-stone-700">
                 Historia o apunte familiar
               </label>
-              <input
-                type="text"
-                value={familyStory}
-                onChange={(e) => setFamilyStory(e.target.value)}
-                placeholder="Ej. Receta de la abuela María para domingos..."
-                className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
-              />
+              <span className="text-[11px] text-stone-400">
+                {familyStory.length}/800 caracteres
+              </span>
             </div>
+            <textarea
+              rows={3}
+              maxLength={800}
+              value={familyStory}
+              onChange={(e) => setFamilyStory(e.target.value)}
+              placeholder="Cuenta quién te enseñó este plato, cuándo se prepara en casa o algún secreto familiar..."
+              className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
+            />
+            {fieldErrors.familyStory && (
+              <p className="mt-1 text-xs text-red-600">
+                {fieldErrors.familyStory[0]}
+              </p>
+            )}
           </div>
         </div>
       </section>
