@@ -156,7 +156,9 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
 
         <div className="space-y-1">
           <span className="text-xs text-stone-500 font-medium">Raciones</span>
-          <p className="text-lg font-semibold text-stone-800">{recipe.servings} pers.</p>
+          <p className="text-lg font-semibold text-stone-800">
+            {recipe.servings ? `${recipe.servings} pers.` : "—"}
+          </p>
         </div>
 
         <div className="space-y-1">

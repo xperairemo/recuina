@@ -85,7 +85,7 @@ model Recipe {
   description String     @db.Text
   prepTime    Int // En minutos
   cookTime    Int? // En minutos (opcional)
-  servings    Int // Número de raciones
+  servings    Int? // Número de raciones (opcional)
   difficulty  Difficulty @default(FACIL)
   imageUrl    String?
   region      String? // Comarca o municipio de origen

@@ -57,7 +57,9 @@ export const recipeSchema = z.object({
   servings: z.coerce
     .number({ message: "Introduce el número de raciones" })
     .int("Las raciones deben ser un número entero")
-    .positive("Debe ser al menos 1 ración"),
+    .positive("Debe ser al menos 1 ración")
+    .optional()
+    .nullable(),
   difficulty: difficultyEnum.default("FACIL"),
   region: z
     .string()
@@ -69,7 +71,7 @@ export const recipeSchema = z.object({
   familyStory: z
     .string()
     .trim()
-    .max(3000, "La historia familiar no puede superar los 3000 caracteres")
+    .max(800, "La historia familiar no puede superar los 800 caracteres")
     .optional()
     .nullable()
     .or(z.literal("")),
