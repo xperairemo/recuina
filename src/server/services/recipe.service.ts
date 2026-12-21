@@ -27,16 +27,16 @@ export class RecipeService {
     }
 
     if (filters?.ingredients && filters.ingredients.length > 0) {
-      where.ingredients = {
-        some: {
-          OR: filters.ingredients.map((ing) => ({
+      where.AND = filters.ingredients.map((ing) => ({
+        ingredients: {
+          some: {
             name: {
               contains: ing,
               mode: "insensitive",
             },
-          })),
+          },
         },
-      };
+      }));
     }
 
     const recipes = await prisma.recipe.findMany({
@@ -71,22 +71,6 @@ export class RecipeService {
       result = result.filter(
         (r) => r.prepTime + (r.cookTime ?? 0) <= filters.maxTotalTime!
       );
-    }
-
-    if (filters?.ingredients && filters.ingredients.length > 0) {
-      const searchTerms = filters.ingredients.map((i) => i.trim().toLowerCase());
-
-      result = [...result].sort((a, b) => {
-        const matchesA = searchTerms.filter((term) =>
-          a.ingredients.some((ing) => ing.name.toLowerCase().includes(term))
-        ).length;
-
-        const matchesB = searchTerms.filter((term) =>
-          b.ingredients.some((ing) => ing.name.toLowerCase().includes(term))
-        ).length;
-
-        return matchesB - matchesA;
-      });
     }
 
     return result;
@@ -412,7 +396,7 @@ export class RecipeService {
     return { updated: true, previousImageUrl: existing.imageUrl };
   }
 
- static async deleteRecipe(
+  static async deleteRecipe(
     recipeId: string,
     authorId: string
   ): Promise<{ deleted: boolean; imageUrl: string | null }> {
