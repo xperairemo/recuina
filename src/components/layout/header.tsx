@@ -4,9 +4,22 @@ import { CookingPot, Plus } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { LoginButton } from "@/components/auth/login-button";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { NotificationBell } from "@/components/layout/NotificationBell";
+import { NotificationService } from "@/server/services/notification.service";
 
 export async function Header() {
   const session = await auth();
+
+  let initialNotifications: Awaited<
+    ReturnType<typeof NotificationService.getUserNotifications>
+  >["notifications"] = [];
+  let initialUnreadCount = 0;
+
+  if (session?.user?.id) {
+    const data = await NotificationService.getUserNotifications(session.user.id);
+    initialNotifications = data.notifications;
+    initialUnreadCount = data.unreadCount;
+  }
 
   return (
     <header className="border-b border-[#E7E2DA] bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-50 w-full">
@@ -31,7 +44,7 @@ export async function Header() {
         {/* Derecha: Acciones y Perfil */}
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           {session?.user ? (
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               {/* Botón Añadir Receta */}
               <Link
                 href="/recetas/nueva"
@@ -41,8 +54,14 @@ export async function Header() {
                 <span>Añadir receta</span>
               </Link>
 
+              {/* Campanita de notificaciones */}
+              <NotificationBell
+                initialNotifications={initialNotifications}
+                initialUnreadCount={initialUnreadCount}
+              />
+
               {/* Tarjeta de Usuario */}
-              <div className="flex items-center gap-3 pl-2 sm:border-l sm:border-[#E7E2DA]">
+              <div className="flex items-center gap-2 sm:gap-3 pl-1 sm:pl-2 sm:border-l sm:border-[#E7E2DA]">
                 {session.user.image ? (
                   <Image
                     src={session.user.image}
