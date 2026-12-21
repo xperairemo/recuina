@@ -428,6 +428,9 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
                 placeholder="45"
                 className="w-full px-4 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
               />
+              {fieldErrors.cookTime && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.cookTime[0]}</p>
+              )}
             </div>
 
             <div>
@@ -464,6 +467,9 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
                 <option value="MEDIA">Media</option>
                 <option value="DIFICIL">Difícil</option>
               </select>
+              {fieldErrors.difficulty && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.difficulty[0]}</p>
+              )}
             </div>
           </div>
 

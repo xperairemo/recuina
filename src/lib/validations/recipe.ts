@@ -65,17 +65,20 @@ export const recipeSchema = z.object({
   prepTime: z.coerce
     .number({ message: "Introduce el tiempo de preparación en minutos" })
     .int("Debe ser un número entero")
-    .positive("El tiempo de preparación debe ser mayor que 0 minutos"),
+    .positive("El tiempo de preparación debe ser mayor que 0 minutos")
+    .max(10080, "El tiempo de preparación no puede superar 10080 minutos (7 días)"),
   cookTime: z.coerce
     .number({ message: "Introduce el tiempo de cocinado en minutos" })
     .int("Debe ser un número entero")
     .nonnegative("No puede ser negativo")
+    .max(10080, "El tiempo de cocinado no puede superar 10080 minutos (7 días)")
     .optional()
     .nullable(),
   servings: z.coerce
     .number({ message: "Introduce el número de raciones" })
     .int("Las raciones deben ser un número entero")
     .positive("Debe ser al menos 1 ración")
+    .max(500, "El número de raciones no puede superar 500")
     .optional()
     .nullable(),
   difficulty: difficultyEnum.default("FACIL"),
