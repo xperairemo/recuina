@@ -16,11 +16,13 @@ interface HomePageProps {
 }
 
 export default async function Home({ searchParams }: HomePageProps) {
-  const [session, resolvedParams, availableRegions] = await Promise.all([
-    auth(),
-    searchParams,
-    RecipeService.getAvailableRegions(),
-  ]);
+  const [session, resolvedParams, availableRegions, availableIngredients] =
+    await Promise.all([
+      auth(),
+      searchParams,
+      RecipeService.getAvailableRegions(),
+      RecipeService.getAvailableIngredients(),
+    ]);
 
   const userId = session?.user?.id;
 
@@ -64,6 +66,7 @@ export default async function Home({ searchParams }: HomePageProps) {
       <RecipeSearchHero
         userName={session?.user?.name}
         availableRegions={availableRegions}
+        availableIngredients={availableIngredients}
       />
 
       {/* Cabecera de sección del catálogo */}

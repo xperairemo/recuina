@@ -56,15 +56,39 @@ export class RecipeService {
             favorites: true,
           },
         },
+        ingredients: {
+          select: {
+            name: true,
+          },
+        },
       },
     });
 
+    let result = recipes;
+
     if (filters?.maxTotalTime) {
-      return recipes.filter(
+      result = result.filter(
         (r) => r.prepTime + (r.cookTime ?? 0) <= filters.maxTotalTime!
       );
     }
-    return recipes;
+
+    if (filters?.ingredients && filters.ingredients.length > 0) {
+      const searchTerms = filters.ingredients.map((i) => i.trim().toLowerCase());
+
+      result = [...result].sort((a, b) => {
+        const matchesA = searchTerms.filter((term) =>
+          a.ingredients.some((ing) => ing.name.toLowerCase().includes(term))
+        ).length;
+
+        const matchesB = searchTerms.filter((term) =>
+          b.ingredients.some((ing) => ing.name.toLowerCase().includes(term))
+        ).length;
+
+        return matchesB - matchesA;
+      });
+    }
+
+    return result;
   }
 
   static async getAvailableRegions(): Promise<string[]> {
@@ -97,6 +121,45 @@ export class RecipeService {
     return Array.from(uniqueRegions.values()).sort((a, b) =>
       a.localeCompare(b, "es")
     );
+  }
+
+  static async getAvailableIngredients(): Promise<string[]> {
+    const results = await prisma.ingredient.findMany({
+      where: {
+        recipe: {
+          isPublished: true,
+        },
+      },
+      select: {
+        name: true,
+      },
+    });
+
+    const validIngredientRegex = /^[\p{L}\p{N}\s,'’\-·()%./]+$/u;
+    const counts = new Map<string, { label: string; count: number }>();
+
+    for (const ing of results) {
+      const cleaned = ing.name.trim().replace(/\s+/g, " ");
+      if (!cleaned || !validIngredientRegex.test(cleaned)) continue;
+
+      const key = cleaned.toLowerCase();
+      const current = counts.get(key);
+
+      if (current) {
+        current.count += 1;
+      } else {
+        const label =
+          cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+        counts.set(key, { label, count: 1 });
+      }
+    }
+
+    return Array.from(counts.values())
+      .sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.label.localeCompare(b.label, "es");
+      })
+      .map((item) => item.label);
   }
 
   static async getRecipeById(id: string): Promise<RecipeWithDetails | null> {

@@ -19,7 +19,14 @@ export const ingredientSchema = z.object({
     .string()
     .trim()
     .min(1, "El nombre del ingrediente no puede estar vacío")
-    .max(100, "El nombre del ingrediente no puede superar los 100 caracteres"),
+    .max(100, "El nombre del ingrediente no puede superar los 100 caracteres")
+    .refine(
+      (val) => /^[\p{L}\p{N}\s,'’\-·()%./]+$/u.test(val),
+      {
+        message:
+          "El ingrediente solo puede contener texto, números y signos básicos (sin emojis)",
+      }
+    ),
   quantity: z.coerce
     .number({ message: "La cantidad debe ser un número" })
     .positive("La cantidad debe ser positiva")
