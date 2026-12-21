@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { RecipeInput } from "@/lib/validations/recipe";
 import { RecipeCardItem, RecipeFiltersQuery, RecipeWithDetails } from "@/types/recipe.types";
 import { Difficulty, Prisma } from "@prisma/client";
+import { NotificationService } from "@/server/services/notification.service";
 
 export class RecipeService {
   
@@ -274,6 +275,22 @@ export class RecipeService {
         recipeId,
       },
     });
+
+    // Notificar al autor de la receta
+    const recipe = await prisma.recipe.findUnique({
+      where: { id: recipeId },
+      select: { authorId: true },
+    });
+
+    if (recipe) {
+      await NotificationService.createNotification({
+        userId: recipe.authorId,
+        actorId: userId,
+        type: "FAVORITE",
+        recipeId,
+      });
+    }
+
     return { isFavorite: true };
   }
 
@@ -464,11 +481,12 @@ export class RecipeService {
       }
     }
 
-    // Validación de seguridad: 1 solo nivel de profundidad y misma receta
+    let parentAuthorId: string | null = null;
+
     if (parentId) {
       const parentComment = await prisma.comment.findUnique({
         where: { id: parentId },
-        select: { id: true, recipeId: true, parentId: true },
+        select: { id: true, recipeId: true, parentId: true, authorId: true },
       });
 
       if (!parentComment || parentComment.recipeId !== recipeId) {
@@ -478,9 +496,11 @@ export class RecipeService {
       if (parentComment.parentId !== null) {
         throw new Error("MAX_DEPTH_REACHED");
       }
+
+      parentAuthorId = parentComment.authorId;
     }
 
-    return prisma.comment.create({
+    const newComment = await prisma.comment.create({
       data: {
         authorId,
         recipeId,
@@ -497,6 +517,33 @@ export class RecipeService {
         },
       },
     });
+
+    if (parentId && parentAuthorId) {
+      await NotificationService.createNotification({
+        userId: parentAuthorId,
+        actorId: authorId,
+        type: "REPLY",
+        recipeId,
+        commentId: newComment.id,
+      });
+    } else {
+      const recipe = await prisma.recipe.findUnique({
+        where: { id: recipeId },
+        select: { authorId: true },
+      });
+
+      if (recipe) {
+        await NotificationService.createNotification({
+          userId: recipe.authorId,
+          actorId: authorId,
+          type: "COMMENT",
+          recipeId,
+          commentId: newComment.id,
+        });
+      }
+    }
+
+    return newComment;
   }
 
   static async deleteComment(commentId: string, userId: string): Promise<boolean> {
