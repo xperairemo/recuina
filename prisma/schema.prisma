@@ -162,7 +162,12 @@ model Comment {
   recipeId String
   recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
+  parentId String?
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
+
   @@index([recipeId])
   @@index([authorId])
+  @@index([parentId])
   @@map("comments")
 }
