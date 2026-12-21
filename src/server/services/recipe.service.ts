@@ -74,12 +74,29 @@ export class RecipeService {
         region: { not: null },
       },
       select: { region: true },
-      distinct: ["region"],
-      orderBy: { region: "asc" },
     });
-    return results
-      .map((r) => r.region)
-      .filter((region): region is string => Boolean(region && region.trim()));
+
+    const uniqueRegions = new Map<string, string>();
+
+    for (const r of results) {
+      if (!r.region) continue;
+      const cleaned = r.region.trim().replace(/\s+/g, " ");
+      if (!cleaned) continue;
+
+      const key = cleaned.toLowerCase();
+      if (!uniqueRegions.has(key)) {
+        const formatted = cleaned
+          .toLowerCase()
+          .split(" ")
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
+        uniqueRegions.set(key, formatted);
+      }
+    }
+
+    return Array.from(uniqueRegions.values()).sort((a, b) =>
+      a.localeCompare(b, "es")
+    );
   }
 
   static async getRecipeById(id: string): Promise<RecipeWithDetails | null> {

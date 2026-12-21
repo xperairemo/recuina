@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+function normalizeRegion(val: string): string {
+  const cleaned = val.trim().replace(/\s+/g, " ");
+  if (!cleaned) return "";
+  return cleaned
+    .toLowerCase()
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export const difficultyEnum = z.enum(["FACIL", "MEDIA", "DIFICIL"], {
   message: "Selecciona una dificultad válida",
 });
@@ -65,10 +75,17 @@ export const recipeSchema = z.object({
   region: z
     .string()
     .trim()
-    .max(100, "El nombre de la comarca o región no puede superar los 100 caracteres")
+    .max(60, "El nombre de la comarca o región no puede superar los 60 caracteres")
+    .refine(
+      (val) => val === "" || /^[\p{L}\s,'’\-·]+$/u.test(val),
+      {
+        message:
+          "La región solo puede contener letras, espacios y signos básicos (sin emojis ni números)",
+      }
+    )
+    .transform((val) => normalizeRegion(val))
     .optional()
-    .nullable()
-    .or(z.literal("")),
+    .nullable(),
   familyStory: z
     .string()
     .trim()
