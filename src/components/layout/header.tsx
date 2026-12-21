@@ -23,14 +23,14 @@ export async function Header() {
 
   return (
     <header className="border-b border-[#E7E2DA] bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-50 w-full">
-      <div className="w-full px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      <div className="w-full px-3 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-2 sm:gap-4">
         {/* Izquierda: Logotipo */}
-        <div className="flex items-center gap-3 shrink-0">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-full bg-[#E3EBE5] border border-[#4A6B53]/25 flex items-center justify-center text-[#2F4435] group-hover:bg-[#d7e3da] transition-colors shrink-0">
-              <CookingPot className="w-5 h-5 stroke-[1.75]" />
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E3EBE5] border border-[#4A6B53]/25 flex items-center justify-center text-[#2F4435] group-hover:bg-[#d7e3da] transition-colors shrink-0">
+              <CookingPot className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.75]" />
             </div>
-            <span className="text-2xl sm:text-3xl font-serif font-medium text-[#23211E] tracking-tight">
+            <span className="text-xl sm:text-3xl font-serif font-medium text-[#23211E] tracking-tight">
               Recuina
             </span>
           </Link>
@@ -42,9 +42,9 @@ export async function Header() {
         </div>
 
         {/* Derecha: Acciones y Perfil */}
-        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
           {session?.user ? (
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center gap-1.5 sm:gap-4">
               {/* Botón Añadir Receta */}
               <Link
                 href="/recetas/nueva"
@@ -61,7 +61,7 @@ export async function Header() {
               />
 
               {/* Tarjeta de Usuario */}
-              <div className="flex items-center gap-2 sm:gap-3 pl-1 sm:pl-2 sm:border-l sm:border-[#E7E2DA]">
+              <div className="flex items-center gap-1.5 sm:gap-3 sm:pl-2 sm:border-l sm:border-[#E7E2DA]">
                 {session.user.image ? (
                   <Image
                     src={session.user.image}
@@ -69,10 +69,10 @@ export async function Header() {
                     width={36}
                     height={36}
                     referrerPolicy="no-referrer"
-                    className="w-9 h-9 rounded-full border border-stone-300 object-cover shrink-0"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-stone-300 object-cover shrink-0"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-stone-200 text-stone-700 font-semibold text-xs flex items-center justify-center border border-stone-300 shrink-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-stone-200 text-stone-700 font-semibold text-xs flex items-center justify-center border border-stone-300 shrink-0">
                     {session.user.name?.charAt(0).toUpperCase() ?? "U"}
                   </div>
                 )}
