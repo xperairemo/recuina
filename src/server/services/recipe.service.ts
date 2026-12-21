@@ -416,8 +416,11 @@ export class RecipeService {
 
   static async getCommentsByRecipeId(recipeId: string) {
     return prisma.comment.findMany({
-      where: { recipeId },
-      orderBy: { createdAt: "desc" },
+      where: {
+        recipeId,
+        parentId: null, // Solo comentarios principales (nivel 0)
+      },
+      orderBy: { createdAt: "desc" }, // Los más recientes arriba
       include: {
         author: {
           select: {
@@ -426,11 +429,28 @@ export class RecipeService {
             image: true,
           },
         },
+        replies: {
+          orderBy: { createdAt: "asc" }, // Las respuestas en orden cronológico
+          include: {
+            author: {
+              select: {
+                id: true,
+                name: true,
+                image: true,
+              },
+            },
+          },
+        },
       },
     });
   }
 
-  static async createComment(authorId: string, recipeId: string, content: string) {
+  static async createComment(
+    authorId: string,
+    recipeId: string,
+    content: string,
+    parentId?: string | null
+  ) {
     const lastComment = await prisma.comment.findFirst({
       where: { authorId },
       orderBy: { createdAt: "desc" },
@@ -444,11 +464,28 @@ export class RecipeService {
       }
     }
 
+    // Validación de seguridad: 1 solo nivel de profundidad y misma receta
+    if (parentId) {
+      const parentComment = await prisma.comment.findUnique({
+        where: { id: parentId },
+        select: { id: true, recipeId: true, parentId: true },
+      });
+
+      if (!parentComment || parentComment.recipeId !== recipeId) {
+        throw new Error("INVALID_PARENT");
+      }
+
+      if (parentComment.parentId !== null) {
+        throw new Error("MAX_DEPTH_REACHED");
+      }
+    }
+
     return prisma.comment.create({
       data: {
         authorId,
         recipeId,
         content,
+        parentId: parentId || null,
       },
       include: {
         author: {

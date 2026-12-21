@@ -7,6 +7,7 @@ export const commentSchema = z.object({
     .trim()
     .min(3, "El comentario debe tener al menos 3 caracteres.")
     .max(600, "El comentario no puede superar los 600 caracteres."),
+  parentId: z.string().min(1).optional().nullable(),
 });
 
 export type CommentInput = z.infer<typeof commentSchema>;

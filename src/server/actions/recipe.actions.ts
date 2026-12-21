@@ -302,7 +302,8 @@ export async function toggleFavoriteAction(
 
 export async function createCommentAction(
   recipeId: string,
-  content: string
+  content: string,
+  parentId?: string | null
 ): Promise<ActionResponse> {
   try {
     const session = await auth();
@@ -315,7 +316,7 @@ export async function createCommentAction(
       };
     }
 
-    const validation = commentSchema.safeParse({ recipeId, content });
+    const validation = commentSchema.safeParse({ recipeId, content, parentId });
     if (!validation.success) {
       const firstError =
         validation.error.flatten().fieldErrors.content?.[0] ??
@@ -329,21 +330,36 @@ export async function createCommentAction(
     await RecipeService.createComment(
       userId,
       validation.data.recipeId,
-      validation.data.content
+      validation.data.content,
+      validation.data.parentId
     );
 
     revalidatePath(`/recetas/${recipeId}`);
 
     return {
       success: true,
-      message: "Comentario publicado.",
+      message: parentId ? "Respuesta publicada." : "Comentario publicado.",
     };
   } catch (error) {
-    if (error instanceof Error && error.message === "RATE_LIMIT") {
-      return {
-        success: false,
-        message: "Espera unos segundos antes de publicar otro comentario.",
-      };
+    if (error instanceof Error) {
+      if (error.message === "RATE_LIMIT") {
+        return {
+          success: false,
+          message: "Espera unos segundos antes de publicar otro comentario.",
+        };
+      }
+      if (error.message === "INVALID_PARENT") {
+        return {
+          success: false,
+          message: "El comentario al que intentas responder ya no existe.",
+        };
+      }
+      if (error.message === "MAX_DEPTH_REACHED") {
+        return {
+          success: false,
+          message: "Solo se permite responder a comentarios principales.",
+        };
+      }
     }
     console.error("Error en createCommentAction:", error);
     return {
