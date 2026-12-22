@@ -16,7 +16,7 @@ export function LogoutButton({ className }: LogoutButtonProps) {
         type="submit"
         className={
           className ??
-          "px-3 py-1.5 text-xs font-medium text-stone-600 hover:text-stone-900 border border-stone-300 rounded-md hover:bg-stone-100 transition-colors cursor-pointer"
+          "px-4 py-2 text-sm font-medium text-white bg-[#C86D51] hover:bg-[#B55B40] rounded-xl transition-colors shadow-sm cursor-pointer whitespace-nowrap"
         }
       >
         Cerrar sesión
