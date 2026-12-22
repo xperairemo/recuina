@@ -266,48 +266,42 @@ export function RecipeSearchHero({
         </div>
       </div>
 
-      {/* Barra de filtros secundarios */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <FilterDropdown
-            label="Tiempo"
-            value={selectedMaxTime}
-            options={TIME_OPTIONS}
-            icon={<Clock className="w-4 h-4" />}
-            onChange={(value) => updateUrlParams({ maxTime: value })}
-          />
+      {/* Barra de filtros secundarios en hoja verde adaptable */}
+      <div className="flex w-full sm:w-auto sm:inline-flex flex-wrap items-center justify-center sm:justify-start gap-2.5 rounded-2xl bg-[#E3EBE5]/75 border border-[#4A6B53]/30 p-2.5 shadow-2xs">
+        <FilterDropdown
+          label="Tiempo"
+          value={selectedMaxTime}
+          options={TIME_OPTIONS}
+          icon={<Clock className="w-4 h-4" />}
+          onChange={(value) => updateUrlParams({ maxTime: value })}
+        />
 
-          <FilterDropdown
-            label="Dificultad"
-            value={selectedDifficulty}
-            options={DIFFICULTY_OPTIONS}
-            icon={<ChefHat className="w-4 h-4" />}
-            onChange={(value) => updateUrlParams({ difficulty: value })}
-          />
+        <FilterDropdown
+          label="Dificultad"
+          value={selectedDifficulty}
+          options={DIFFICULTY_OPTIONS}
+          icon={<ChefHat className="w-4 h-4" />}
+          onChange={(value) => updateUrlParams({ difficulty: value })}
+        />
 
-          <FilterDropdown
-            label="Región"
-            value={selectedRegion}
-            options={regionOptions}
-            icon={<MapPin className="w-4 h-4" />}
-            onChange={(value) => updateUrlParams({ region: value })}
-          />
+        <FilterDropdown
+          label="Región"
+          value={selectedRegion}
+          options={regionOptions}
+          icon={<MapPin className="w-4 h-4" />}
+          onChange={(value) => updateUrlParams({ region: value })}
+        />
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#C86D51] hover:bg-[#C86D51]/10 transition-colors cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-              Limpiar filtros
-            </button>
-          )}
-        </div>
-
-        <p className="hidden xl:block text-xs text-[#9E988F]">
-          Pequeñas ideas, grandes sobremesas.
-        </p>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearAllFilters}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#C86D51] hover:bg-[#C86D51]/10 transition-colors cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+            Limpiar filtros
+          </button>
+        )}
       </div>
     </section>
   );
