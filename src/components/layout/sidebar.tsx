@@ -50,41 +50,43 @@ export function Sidebar({
 
   return (
     <>
-      {/* Navegación móvil horizontal */}
+      {/* Navegación móvil y ventana estrecha (hoja redondeada en 1 sola fila con scroll) */}
       <nav
         aria-label="Navegación móvil"
-        className="lg:hidden border-b border-[#E7E2DA] bg-[#F4F0EB] px-4 py-2.5 flex items-center gap-2 overflow-x-auto"
+        className="lg:hidden mx-2 mt-2 border border-[#E7E2DA] bg-[#F4F0EB]/80 rounded-2xl shadow-xs overflow-hidden"
       >
-        {visibleItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href;
+        <div className="px-3 py-2.5 flex items-center gap-2 overflow-x-auto">
+          {visibleItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname === item.href;
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors border ${
-                isActive
-                  ? "bg-[#E3EBE5] border-[#4A6B53]/30 text-[#2F4435] font-semibold"
-                  : "bg-white/80 border-[#E7E2DA] text-[#6B665F] hover:text-[#23211E]"
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{item.label}</span>
-              {typeof item.count === "number" && (
-                <span className="text-[11px] opacity-75">({item.count})</span>
-              )}
-            </Link>
-          );
-        })}
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors border shrink-0 ${
+                  isActive
+                    ? "bg-[#E3EBE5] border-[#4A6B53]/30 text-[#2F4435] font-semibold"
+                    : "bg-white/80 border-[#E7E2DA] text-[#6B665F] hover:text-[#23211E]"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+                {typeof item.count === "number" && (
+                  <span className="text-[11px] opacity-75">({item.count})</span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
       </nav>
 
-      {/* Sidebar fija en escritorio (260px) */}
+      {/* Sidebar flotante en escritorio (260px) */}
       <aside
         aria-label="Menú principal"
-        className="hidden lg:flex flex-col w-[260px] shrink-0 border-r border-[#E7E2DA] bg-[#F4F0EB]/70 p-5"
+        className="hidden lg:flex flex-col w-[260px] shrink-0 border border-[#E7E2DA] bg-[#F4F0EB]/70 rounded-3xl shadow-xs p-5 lg:self-start lg:sticky lg:top-24"
       >
-        <div className="sticky top-24 space-y-6">
+        <div className="space-y-6">
           <div>
             <p className="px-2 mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#9E988F]">
               Mi Recetario

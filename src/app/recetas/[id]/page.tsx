@@ -41,17 +41,7 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
   };
 
   return (
-    <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      {/* Botón de volver al catálogo */}
-      <nav>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-stone-900 transition-colors"
-        >
-          <span>←</span> Volver a todas las recetas
-        </Link>
-      </nav>
-
+    <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10">
       {/* Encabezado: Título, Región y Metadatos */}
       <header className="space-y-4">
         {recipe.region && (

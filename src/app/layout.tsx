@@ -40,14 +40,16 @@ export default async function RootLayout({
         className={`${fontSans.variable} ${fontSerif.variable} font-sans antialiased min-h-screen flex flex-col bg-[#FAF8F5] text-[#23211E]`}
       >
         <Header />
-        <div className="flex-1 flex flex-col lg:flex-row">
+        <div className="flex-1 flex flex-col lg:flex-row lg:gap-4 lg:p-4">
           <Sidebar
             isAuthenticated={!!userId}
             myRecipesCount={stats.myRecipesCount}
             favoritesCount={stats.favoritesCount}
           />
-          <div className="flex-1 flex flex-col min-w-0">
-            <main className="flex-1">{children}</main>
+          <div className="flex-1 flex flex-col min-w-0 gap-2 p-2 lg:gap-4 lg:p-0">
+            <main className="flex-1 bg-white/60 border border-[#E7E2DA] rounded-2xl lg:rounded-3xl shadow-xs overflow-hidden">
+              {children}
+            </main>
             <Footer />
           </div>
         </div>

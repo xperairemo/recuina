@@ -22,7 +22,7 @@ export async function Header() {
   }
 
   return (
-    <header className="border-b border-[#E7E2DA] bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-50 w-full">
+    <header className="border border-[#E7E2DA] bg-white/85 backdrop-blur-md sticky top-2 z-50 mx-2 mt-2 rounded-2xl shadow-xs lg:top-0 lg:mt-3 lg:mx-4 lg:w-auto">
       <div className="w-full px-3 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-2 sm:gap-4">
         {/* Izquierda: Logotipo */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">

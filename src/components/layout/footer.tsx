@@ -3,7 +3,7 @@ import { Coffee, BookOpen } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-[#E7E2DA] bg-white/70">
+    <footer className="border border-[#E7E2DA] bg-[#F4F0EB]/70 rounded-2xl lg:rounded-3xl shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-8 border-b border-[#E7E2DA]/80">
           {/* Bloque Izquierdo: Identidad y propósito */}
