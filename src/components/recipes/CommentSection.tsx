@@ -51,8 +51,11 @@ export function CommentSection({
   const [replyContent, setReplyContent] = useState("");
   const [replyError, setReplyError] = useState<string | null>(null);
 
-  // Estado para evitar doble clic en likes de un comentario concreto
+  // Estado para evitar doble clic y dar feedback instantáneo (optimista)
   const [likingIds, setLikingIds] = useState<Set<string>>(new Set());
+  const [optimisticLikes, setOptimisticLikes] = useState<
+    Record<string, { isLiked: boolean; count: number }>
+  >({});
 
   const [isPending, startTransition] = useTransition();
 
@@ -60,6 +63,15 @@ export function CommentSection({
     (acc, comment) => acc + 1 + (comment.replies?.length ?? 0),
     0
   );
+
+  const getLikeState = (item: CommentReplyItem) => {
+    const override = optimisticLikes[item.id];
+    if (override) return override;
+    return {
+      isLiked: Boolean(item.likes && item.likes.length > 0),
+      count: item._count?.likes ?? 0,
+    };
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,19 +128,45 @@ export function CommentSection({
     });
   };
 
-  const handleToggleLike = (commentId: string) => {
-    if (!currentUserId || likingIds.has(commentId)) return;
+  const handleToggleLike = (item: CommentReplyItem) => {
+    if (!currentUserId || likingIds.has(item.id)) return;
 
-    setLikingIds((prev) => new Set(prev).add(commentId));
+    const current = getLikeState(item);
+    const nextIsLiked = !current.isLiked;
+    const nextCount = Math.max(0, current.count + (nextIsLiked ? 1 : -1));
+
+    // Actualización optimista instantánea
+    setOptimisticLikes((prev) => ({
+      ...prev,
+      [item.id]: { isLiked: nextIsLiked, count: nextCount },
+    }));
+    setLikingIds((prev) => new Set(prev).add(item.id));
 
     startTransition(async () => {
-      const result = await toggleCommentLikeAction(commentId);
-      if (!result.success && result.message) {
-        alert(result.message);
+      const result = await toggleCommentLikeAction(item.id);
+      if (!result.success || !result.data) {
+        // Si falla, revertimos al estado anterior
+        setOptimisticLikes((prev) => ({
+          ...prev,
+          [item.id]: current,
+        }));
+        if (result.message) {
+          alert(result.message);
+        }
+      } else {
+        // Sincronizamos con el valor exacto del servidor
+        setOptimisticLikes((prev) => ({
+          ...prev,
+          [item.id]: {
+            isLiked: result.data!.isLiked,
+            count: result.data!.likesCount,
+          },
+        }));
       }
+
       setLikingIds((prev) => {
         const next = new Set(prev);
-        next.delete(commentId);
+        next.delete(item.id);
         return next;
       });
     });
@@ -214,8 +252,7 @@ export function CommentSection({
                 currentUserId === recipeAuthorId);
             const replies = comment.replies ?? [];
             const isReplying = replyingToId === comment.id;
-            const likesCount = comment._count?.likes ?? 0;
-            const isLiked = Boolean(comment.likes && comment.likes.length > 0);
+            const { isLiked, count: likesCount } = getLikeState(comment);
             const isLiking = likingIds.has(comment.id);
 
             return (
@@ -278,7 +315,7 @@ export function CommentSection({
                   <div className="flex items-center gap-4 pt-0.5">
                     <button
                       type="button"
-                      onClick={() => handleToggleLike(comment.id)}
+                      onClick={() => handleToggleLike(comment)}
                       disabled={!currentUserId || isLiking}
                       title={
                         currentUserId
@@ -297,7 +334,9 @@ export function CommentSection({
                       }`}
                     >
                       <Heart
-                        className={`w-3.5 h-3.5 ${isLiked ? "fill-current" : ""}`}
+                        className={`w-3.5 h-3.5 transition-transform active:scale-125 ${
+                          isLiked ? "fill-current" : ""
+                        }`}
                       />
                       <span>{likesCount}</span>
                     </button>
@@ -332,10 +371,8 @@ export function CommentSection({
                         currentUserId &&
                         (currentUserId === reply.author.id ||
                           currentUserId === recipeAuthorId);
-                      const replyLikesCount = reply._count?.likes ?? 0;
-                      const isReplyLiked = Boolean(
-                        reply.likes && reply.likes.length > 0
-                      );
+                      const { isLiked: isReplyLiked, count: replyLikesCount } =
+                        getLikeState(reply);
                       const isReplyLiking = likingIds.has(reply.id);
 
                       return (
@@ -395,7 +432,7 @@ export function CommentSection({
                           <div className="pt-0.5">
                             <button
                               type="button"
-                              onClick={() => handleToggleLike(reply.id)}
+                              onClick={() => handleToggleLike(reply)}
                               disabled={!currentUserId || isReplyLiking}
                               title={
                                 currentUserId
@@ -414,7 +451,7 @@ export function CommentSection({
                               }`}
                             >
                               <Heart
-                                className={`w-3 h-3 ${
+                                className={`w-3 h-3 transition-transform active:scale-125 ${
                                   isReplyLiked ? "fill-current" : ""
                                 }`}
                               />
