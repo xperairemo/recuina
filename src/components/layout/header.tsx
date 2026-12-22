@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CookingPot, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { LoginButton } from "@/components/auth/login-button";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { NotificationBell } from "@/components/layout/NotificationBell";
+import { LogoLink } from "@/components/layout/LogoLink";
 import { NotificationService } from "@/server/services/notification.service";
 
 export async function Header() {
@@ -26,14 +27,7 @@ export async function Header() {
       <div className="w-full px-3 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-2 sm:gap-4">
         {/* Izquierda: Logotipo */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 group">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E3EBE5] border border-[#4A6B53]/25 flex items-center justify-center text-[#2F4435] group-hover:bg-[#d7e3da] transition-colors shrink-0">
-              <CookingPot className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.75]" />
-            </div>
-            <span className="text-xl sm:text-3xl font-serif font-medium text-[#23211E] tracking-tight">
-              Recuina
-            </span>
-          </Link>
+          <LogoLink />
         </div>
 
         {/* Centro: Lema visual (solo visible cuando hay espacio suficiente sin apretar) */}
