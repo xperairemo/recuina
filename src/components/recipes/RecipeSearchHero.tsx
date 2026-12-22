@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Clock, ChefHat, MapPin, X, Plus, Check } from "lucide-react";
+import { FilterDropdown } from "@/components/recipes/FilterDropdown";
 
 interface RecipeSearchHeroProps {
   userName?: string | null;
@@ -11,6 +12,18 @@ interface RecipeSearchHeroProps {
 }
 
 const MAX_QUICK_CHIPS = 6;
+
+const TIME_OPTIONS = [
+  { value: "20", label: "Hasta 20 min" },
+  { value: "45", label: "Hasta 45 min" },
+  { value: "90", label: "Hasta 90 min" },
+];
+
+const DIFFICULTY_OPTIONS = [
+  { value: "FACIL", label: "Fácil" },
+  { value: "MEDIA", label: "Media" },
+  { value: "DIFICIL", label: "Difícil" },
+];
 
 export function RecipeSearchHero({
   userName,
@@ -34,6 +47,11 @@ export function RecipeSearchHero({
   const selectedMaxTime = searchParams.get("maxTime") ?? "";
 
   const firstName = userName?.trim().split(" ")[0];
+
+  const regionOptions = availableRegions.map((region) => ({
+    value: region,
+    label: region,
+  }));
 
   const updateUrlParams = (updates: Record<string, string | null>) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -128,7 +146,7 @@ export function RecipeSearchHero({
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Busca una receta, un ingrediente o lo que tengas en la nevera..."
+              placeholder="Busca una receta, un ingrediente..."
               className="w-full bg-transparent text-sm text-[#23211E] placeholder:text-[#9E988F] focus:outline-none"
             />
             {searchText && (
@@ -251,73 +269,35 @@ export function RecipeSearchHero({
       {/* Barra de filtros secundarios */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Filtro Tiempo */}
-          <div className="relative inline-flex items-center">
-            <Clock className="w-4 h-4 text-[#6B665F] absolute left-3.5 pointer-events-none" />
-            <select
-              aria-label="Filtrar por tiempo máximo"
-              value={selectedMaxTime}
-              onChange={(e) => updateUrlParams({ maxTime: e.target.value })}
-              className={`appearance-none pl-9 pr-8 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer focus:outline-none ${
-                selectedMaxTime
-                  ? "bg-[#E3EBE5] border-[#4A6B53]/40 text-[#2F4435]"
-                  : "bg-white border-[#E7E2DA] text-[#23211E] hover:border-stone-300"
-              }`}
-            >
-              <option value="">Tiempo</option>
-              <option value="20">Hasta 20 min</option>
-              <option value="45">Hasta 45 min</option>
-              <option value="90">Hasta 90 min</option>
-            </select>
-          </div>
+          <FilterDropdown
+            label="Tiempo"
+            value={selectedMaxTime}
+            options={TIME_OPTIONS}
+            icon={<Clock className="w-4 h-4" />}
+            onChange={(value) => updateUrlParams({ maxTime: value })}
+          />
 
-          {/* Filtro Dificultad */}
-          <div className="relative inline-flex items-center">
-            <ChefHat className="w-4 h-4 text-[#6B665F] absolute left-3.5 pointer-events-none" />
-            <select
-              aria-label="Filtrar por dificultad"
-              value={selectedDifficulty}
-              onChange={(e) => updateUrlParams({ difficulty: e.target.value })}
-              className={`appearance-none pl-9 pr-8 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer focus:outline-none ${
-                selectedDifficulty
-                  ? "bg-[#E3EBE5] border-[#4A6B53]/40 text-[#2F4435]"
-                  : "bg-white border-[#E7E2DA] text-[#23211E] hover:border-stone-300"
-              }`}
-            >
-              <option value="">Dificultad</option>
-              <option value="FACIL">Fácil</option>
-              <option value="MEDIA">Media</option>
-              <option value="DIFICIL">Difícil</option>
-            </select>
-          </div>
+          <FilterDropdown
+            label="Dificultad"
+            value={selectedDifficulty}
+            options={DIFFICULTY_OPTIONS}
+            icon={<ChefHat className="w-4 h-4" />}
+            onChange={(value) => updateUrlParams({ difficulty: value })}
+          />
 
-          {/* Filtro Región */}
-          <div className="relative inline-flex items-center">
-            <MapPin className="w-4 h-4 text-[#6B665F] absolute left-3.5 pointer-events-none" />
-            <select
-              aria-label="Filtrar por región"
-              value={selectedRegion}
-              onChange={(e) => updateUrlParams({ region: e.target.value })}
-              className={`appearance-none pl-9 pr-8 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer focus:outline-none ${
-                selectedRegion
-                  ? "bg-[#E3EBE5] border-[#4A6B53]/40 text-[#2F4435]"
-                  : "bg-white border-[#E7E2DA] text-[#23211E] hover:border-stone-300"
-              }`}
-            >
-              <option value="">Región</option>
-              {availableRegions.map((region) => (
-                <option key={region} value={region}>
-                  {region}
-                </option>
-              ))}
-            </select>
-          </div>
+          <FilterDropdown
+            label="Región"
+            value={selectedRegion}
+            options={regionOptions}
+            icon={<MapPin className="w-4 h-4" />}
+            onChange={(value) => updateUrlParams({ region: value })}
+          />
 
           {hasActiveFilters && (
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[#C86D51] hover:bg-[#C86D51]/10 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#C86D51] hover:bg-[#C86D51]/10 transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               Limpiar filtros
