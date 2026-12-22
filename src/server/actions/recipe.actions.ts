@@ -407,3 +407,43 @@ export async function deleteCommentAction(
     };
   }
 }
+
+export async function toggleCommentLikeAction(
+  commentId: string
+): Promise<ActionResponse<{ isLiked: boolean; likesCount: number }>> {
+  try {
+    const session = await auth();
+    const userId = session?.user?.id;
+
+    if (!userId) {
+      return {
+        success: false,
+        message: "Inicia sesión con Google para dar me gusta a los comentarios.",
+      };
+    }
+
+    const result = await RecipeService.toggleCommentLike(userId, commentId);
+
+    revalidatePath(`/recetas/${result.recipeId}`);
+
+    return {
+      success: true,
+      data: {
+        isLiked: result.isLiked,
+        likesCount: result.likesCount,
+      },
+    };
+  } catch (error) {
+    if (error instanceof Error && error.message === "COMMENT_NOT_FOUND") {
+      return {
+        success: false,
+        message: "El comentario ya no existe.",
+      };
+    }
+    console.error("Error en toggleCommentLikeAction:", error);
+    return {
+      success: false,
+      message: "No se pudo actualizar el me gusta.",
+    };
+  }
+}

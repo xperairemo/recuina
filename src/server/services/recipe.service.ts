@@ -415,7 +415,7 @@ export class RecipeService {
     return { deleted: true, imageUrl: recipe.imageUrl };
   }
 
-  static async getCommentsByRecipeId(recipeId: string) {
+  static async getCommentsByRecipeId(recipeId: string, currentUserId?: string) {
     return prisma.comment.findMany({
       where: {
         recipeId,
@@ -430,6 +430,17 @@ export class RecipeService {
             image: true,
           },
         },
+        _count: {
+          select: {
+            likes: true,
+          },
+        },
+        likes: currentUserId
+          ? {
+              where: { userId: currentUserId },
+              select: { userId: true },
+            }
+          : false,
         replies: {
           orderBy: { createdAt: "asc" }, // Las respuestas en orden cronológico
           include: {
@@ -440,10 +451,78 @@ export class RecipeService {
                 image: true,
               },
             },
+            _count: {
+              select: {
+                likes: true,
+              },
+            },
+            likes: currentUserId
+              ? {
+                  where: { userId: currentUserId },
+                  select: { userId: true },
+                }
+              : false,
           },
         },
       },
     });
+  }
+
+  static async toggleCommentLike(
+    userId: string,
+    commentId: string
+  ): Promise<{ isLiked: boolean; likesCount: number; recipeId: string }> {
+    const comment = await prisma.comment.findUnique({
+      where: { id: commentId },
+      select: { id: true, authorId: true, recipeId: true },
+    });
+
+    if (!comment) {
+      throw new Error("COMMENT_NOT_FOUND");
+    }
+
+    const existing = await prisma.commentLike.findUnique({
+      where: {
+        userId_commentId: {
+          userId,
+          commentId,
+        },
+      },
+    });
+
+    if (existing) {
+      await prisma.commentLike.delete({
+        where: { id: existing.id },
+      });
+
+      const likesCount = await prisma.commentLike.count({
+        where: { commentId },
+      });
+
+      return { isLiked: false, likesCount, recipeId: comment.recipeId };
+    }
+
+    await prisma.commentLike.create({
+      data: {
+        userId,
+        commentId,
+      },
+    });
+
+    // Notificar al autor del comentario (NotificationService ya filtra si userId === actorId)
+    await NotificationService.createNotification({
+      userId: comment.authorId,
+      actorId: userId,
+      type: "COMMENT_LIKE",
+      recipeId: comment.recipeId,
+      commentId: comment.id,
+    });
+
+    const likesCount = await prisma.commentLike.count({
+      where: { commentId },
+    });
+
+    return { isLiked: true, likesCount, recipeId: comment.recipeId };
   }
 
   static async createComment(

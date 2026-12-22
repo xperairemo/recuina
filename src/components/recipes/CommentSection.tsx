@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
-import { CornerDownRight, MessageSquare, Send, Trash2, X } from "lucide-react";
+import { CornerDownRight, Heart, MessageSquare, Send, Trash2, X } from "lucide-react";
 import {
   createCommentAction,
   deleteCommentAction,
+  toggleCommentLikeAction,
 } from "@/server/actions/recipe.actions";
 
 export interface CommentReplyItem {
@@ -17,6 +18,12 @@ export interface CommentReplyItem {
     name: string | null;
     image: string | null;
   };
+  _count?: {
+    likes: number;
+  };
+  likes?: {
+    userId: string;
+  }[];
 }
 
 export interface CommentItem extends CommentReplyItem {
@@ -43,6 +50,9 @@ export function CommentSection({
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState("");
   const [replyError, setReplyError] = useState<string | null>(null);
+
+  // Estado para evitar doble clic en likes de un comentario concreto
+  const [likingIds, setLikingIds] = useState<Set<string>>(new Set());
 
   const [isPending, startTransition] = useTransition();
 
@@ -103,6 +113,24 @@ export function CommentSection({
       if (!result.success && result.message) {
         alert(result.message);
       }
+    });
+  };
+
+  const handleToggleLike = (commentId: string) => {
+    if (!currentUserId || likingIds.has(commentId)) return;
+
+    setLikingIds((prev) => new Set(prev).add(commentId));
+
+    startTransition(async () => {
+      const result = await toggleCommentLikeAction(commentId);
+      if (!result.success && result.message) {
+        alert(result.message);
+      }
+      setLikingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(commentId);
+        return next;
+      });
     });
   };
 
@@ -186,6 +214,9 @@ export function CommentSection({
                 currentUserId === recipeAuthorId);
             const replies = comment.replies ?? [];
             const isReplying = replyingToId === comment.id;
+            const likesCount = comment._count?.likes ?? 0;
+            const isLiked = Boolean(comment.likes && comment.likes.length > 0);
+            const isLiking = likingIds.has(comment.id);
 
             return (
               <li
@@ -244,8 +275,34 @@ export function CommentSection({
                   </p>
 
                   {/* Acciones del comentario principal */}
-                  {currentUserId && (
-                    <div className="pt-0.5">
+                  <div className="flex items-center gap-4 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleLike(comment.id)}
+                      disabled={!currentUserId || isLiking}
+                      title={
+                        currentUserId
+                          ? isLiked
+                            ? "Quitar me gusta"
+                            : "Me gusta"
+                          : "Inicia sesión para dar me gusta"
+                      }
+                      aria-label={isLiked ? "Quitar me gusta" : "Me gusta"}
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors ${
+                        !currentUserId
+                          ? "text-[#9E988F] cursor-default"
+                          : isLiked
+                          ? "text-[#C86051] hover:text-[#B25C42] cursor-pointer"
+                          : "text-[#68665F] hover:text-[#C86051] cursor-pointer"
+                      }`}
+                    >
+                      <Heart
+                        className={`w-3.5 h-3.5 ${isLiked ? "fill-current" : ""}`}
+                      />
+                      <span>{likesCount}</span>
+                    </button>
+
+                    {currentUserId && (
                       <button
                         type="button"
                         onClick={() => openReplyBox(comment.id)}
@@ -263,8 +320,8 @@ export function CommentSection({
                           </>
                         )}
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
 
                 {/* Hilo de respuestas (nivel 1) */}
@@ -275,6 +332,11 @@ export function CommentSection({
                         currentUserId &&
                         (currentUserId === reply.author.id ||
                           currentUserId === recipeAuthorId);
+                      const replyLikesCount = reply._count?.likes ?? 0;
+                      const isReplyLiked = Boolean(
+                        reply.likes && reply.likes.length > 0
+                      );
+                      const isReplyLiking = likingIds.has(reply.id);
 
                       return (
                         <div
@@ -329,6 +391,36 @@ export function CommentSection({
                           <p className="text-xs sm:text-sm text-[#23211E] leading-relaxed whitespace-pre-line break-words">
                             {reply.content}
                           </p>
+
+                          <div className="pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleLike(reply.id)}
+                              disabled={!currentUserId || isReplyLiking}
+                              title={
+                                currentUserId
+                                  ? isReplyLiked
+                                    ? "Quitar me gusta"
+                                    : "Me gusta"
+                                  : "Inicia sesión para dar me gusta"
+                              }
+                              aria-label={isReplyLiked ? "Quitar me gusta" : "Me gusta"}
+                              className={`inline-flex items-center gap-1.5 text-[11px] font-medium transition-colors ${
+                                !currentUserId
+                                  ? "text-[#9E988F] cursor-default"
+                                  : isReplyLiked
+                                  ? "text-[#C86051] hover:text-[#B25C42] cursor-pointer"
+                                  : "text-[#68665F] hover:text-[#C86051] cursor-pointer"
+                              }`}
+                            >
+                              <Heart
+                                className={`w-3 h-3 ${
+                                  isReplyLiked ? "fill-current" : ""
+                                }`}
+                              />
+                              <span>{replyLikesCount}</span>
+                            </button>
+                          </div>
                         </div>
                       );
                     })}

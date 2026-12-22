@@ -22,6 +22,7 @@ model User {
   recipes            Recipe[]       @relation("UserRecipes")
   favorites          Favorite[]
   comments           Comment[]
+  commentLikes       CommentLike[]
   notifications      Notification[] @relation("UserNotifications")
   actedNotifications Notification[] @relation("NotificationActor")
 
@@ -160,6 +161,7 @@ model Comment {
   parentId      String?
   parent        Comment?       @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies       Comment[]      @relation("CommentReplies")
+  likes         CommentLike[]
   notifications Notification[]
 
   @@index([recipeId])
@@ -168,10 +170,27 @@ model Comment {
   @@map("comments")
 }
 
+model CommentLike {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  commentId String
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, commentId]) // Evita likes duplicados del mismo usuario en un comentario
+  @@index([userId])
+  @@index([commentId])
+  @@map("comment_likes")
+}
+
 enum NotificationType {
   COMMENT
   REPLY
   FAVORITE
+  COMMENT_LIKE
 }
 
 model Notification {
@@ -192,7 +211,7 @@ model Notification {
   recipeId String
   recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
-  // Comentario asociado (opcional: solo para COMMENT y REPLY)
+  // Comentario asociado (opcional: solo para COMMENT, REPLY y COMMENT_LIKE)
   commentId String?
   comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
 

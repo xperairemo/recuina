@@ -18,7 +18,7 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
   const [recipe, favoriteIds, comments] = await Promise.all([
     RecipeService.getRecipeById(id),
     userId ? RecipeService.getUserFavoriteIds(userId) : Promise.resolve([]),
-    RecipeService.getCommentsByRecipeId(id),
+    RecipeService.getCommentsByRecipeId(id, userId),
   ]);
 
   if (!recipe) {

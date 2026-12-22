@@ -139,12 +139,26 @@ export function NotificationBell({
             .
           </>
         );
+      case "COMMENT_LIKE":
+        return (
+          <>
+            <strong className="font-semibold text-[#23211E]">
+              {actorName}
+            </strong>{" "}
+            dio me gusta a tu comentario en{" "}
+            <strong className="font-semibold text-[#23211E]">
+              {item.recipe.title}
+            </strong>
+            .
+          </>
+        );
     }
   };
 
   const getNotificationIcon = (type: NotificationItem["type"]) => {
     switch (type) {
       case "FAVORITE":
+      case "COMMENT_LIKE":
         return <Heart className="w-3 h-3 text-[#C86D51] fill-[#C86D51]" />;
       case "COMMENT":
         return <MessageSquare className="w-3 h-3 text-[#4A6B53]" />;
