@@ -7,6 +7,7 @@ import { RecipeService } from "@/server/services/recipe.service";
 import { CollectionService } from "@/server/services/collection.service";
 import { FavoriteButton } from "@/components/recipes/FavoriteButton";
 import { CommentSection } from "@/components/recipes/CommentSection";
+import { BackToSearchButton } from "@/components/recipes/BackToSearchButton";
 import { SaveToCollectionButton } from "@/components/collections/SaveToCollectionButton";
 import { CATEGORY_LABELS } from "@/lib/validations/recipe";
 
@@ -262,6 +263,9 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
         currentUserId={userId}
         comments={comments}
       />
+
+      {/* Botón flotante para volver a la búsqueda filtrada */}
+      <BackToSearchButton />
     </article>
   );
 }

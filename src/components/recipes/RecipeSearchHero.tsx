@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Clock, ChefHat, Tag, MapPin, X, Plus, Check } from "lucide-react";
 import { FilterDropdown } from "@/components/recipes/FilterDropdown";
@@ -13,6 +13,7 @@ interface RecipeSearchHeroProps {
 }
 
 const MAX_QUICK_CHIPS = 6;
+const LAST_SEARCH_KEY = "recuina:lastSearch";
 
 const TIME_OPTIONS = [
   { value: "20", label: "Hasta 20 min" },
@@ -96,6 +97,7 @@ export function RecipeSearchHero({
   const clearAllFilters = () => {
     setSearchText("");
     setIngredientQuery("");
+    sessionStorage.removeItem(LAST_SEARCH_KEY);
     startTransition(() => {
       router.replace("/", { scroll: false });
     });
@@ -109,6 +111,16 @@ export function RecipeSearchHero({
       selectedRegion ||
       selectedMaxTime
   );
+
+  // Guarda o limpia la última búsqueda filtrada en sessionStorage
+  useEffect(() => {
+    const queryString = searchParams.toString();
+    if (queryString) {
+      sessionStorage.setItem(LAST_SEARCH_KEY, queryString);
+    } else {
+      sessionStorage.removeItem(LAST_SEARCH_KEY);
+    }
+  }, [searchParams]);
 
   // Chips visibles: los 6 más frecuentes + cualquier otro que el usuario haya seleccionado
   const topIngredients = availableIngredients.slice(0, MAX_QUICK_CHIPS);
@@ -307,7 +319,7 @@ export function RecipeSearchHero({
           onChange={(value) => updateUrlParams({ region: value })}
         />
 
-       {hasActiveFilters && (
+        {hasActiveFilters && (
           <button
             type="button"
             onClick={clearAllFilters}
