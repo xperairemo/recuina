@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { RecipeService } from "@/server/services/recipe.service";
+import { CollectionService } from "@/server/services/collection.service";
 import { FavoriteButton } from "@/components/recipes/FavoriteButton";
 import { CommentSection } from "@/components/recipes/CommentSection";
+import { SaveToCollectionButton } from "@/components/collections/SaveToCollectionButton";
 import { CATEGORY_LABELS } from "@/lib/validations/recipe";
 
 interface RecipeDetailPageProps {
@@ -16,11 +18,16 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
   const [{ id }, session] = await Promise.all([params, auth()]);
   const userId = session?.user?.id;
 
-  const [recipe, favoriteIds, comments] = await Promise.all([
-    RecipeService.getRecipeById(id),
-    userId ? RecipeService.getUserFavoriteIds(userId) : Promise.resolve([]),
-    RecipeService.getCommentsByRecipeId(id, userId),
-  ]);
+  const [recipe, favoriteIds, comments, userCollections, recipeCollectionIds] =
+    await Promise.all([
+      RecipeService.getRecipeById(id),
+      userId ? RecipeService.getUserFavoriteIds(userId) : Promise.resolve([]),
+      RecipeService.getCommentsByRecipeId(id, userId),
+      userId ? CollectionService.getUserCollections(userId) : Promise.resolve([]),
+      userId
+        ? CollectionService.getRecipeCollectionIds(id, userId)
+        : Promise.resolve([]),
+    ]);
 
   if (!recipe) {
     notFound();
@@ -28,6 +35,11 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
 
   const isFavorite = favoriteIds.includes(recipe.id);
   const isAuthor = Boolean(userId && recipe.authorId === userId);
+
+  const simpleCollections = userCollections.map((c) => ({
+    id: c.id,
+    name: c.name,
+  }));
 
   const difficultyLabels = {
     FACIL: "Fácil",
@@ -97,7 +109,7 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             {isAuthor && (
               <Link
                 href={`/recetas/${recipe.id}/editar`}
@@ -107,6 +119,13 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
                 <span>Editar receta</span>
               </Link>
             )}
+
+            <SaveToCollectionButton
+              recipeId={recipe.id}
+              collections={simpleCollections}
+              initialCollectionIds={recipeCollectionIds}
+              isAuthenticated={!!userId}
+            />
 
             <FavoriteButton
               recipeId={recipe.id}

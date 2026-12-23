@@ -51,14 +51,14 @@ export function FavoriteButton({
         onClick={handleToggle}
         disabled={isPending}
         aria-pressed={optimisticFavorite}
-        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
+        className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-sm font-medium border transition-all cursor-pointer whitespace-nowrap ${
           optimisticFavorite
             ? "bg-[#FDF6F3] border-[#C86D51]/40 text-[#B25C42] shadow-2xs"
             : "bg-white border-[#E7E2DA] text-[#6B665F] hover:text-[#23211E] hover:border-stone-300"
         }`}
       >
         <Bookmark
-          className={`w-4 h-4 transition-transform ${
+          className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-transform ${
             optimisticFavorite ? "fill-[#C86D51] text-[#C86D51] scale-110" : ""
           }`}
         />
