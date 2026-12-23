@@ -4,7 +4,6 @@ import { auth } from "@/lib/auth";
 import { RecipeService } from "@/server/services/recipe.service";
 import { RecipeForm } from "@/components/recipes/RecipeForm";
 
-
 interface EditarRecetaPageProps {
   params: Promise<{ id: string }>;
 }
@@ -59,6 +58,7 @@ export default async function EditarRecetaPage({
           cookTime: recipe.cookTime,
           servings: recipe.servings,
           difficulty: recipe.difficulty,
+          category: recipe.category,
           region: recipe.region,
           familyStory: recipe.familyStory,
           imageUrl: recipe.imageUrl,

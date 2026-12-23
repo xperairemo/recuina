@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { RecipeService } from "@/server/services/recipe.service";
 import { FavoriteButton } from "@/components/recipes/FavoriteButton";
 import { CommentSection } from "@/components/recipes/CommentSection";
+import { CATEGORY_LABELS } from "@/lib/validations/recipe";
 
 interface RecipeDetailPageProps {
   params: Promise<{ id: string }>;
@@ -42,13 +43,19 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
 
   return (
     <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10">
-      {/* Encabezado: Título, Región y Metadatos */}
+      {/* Encabezado: Título, Categoría, Región y Metadatos */}
       <header className="space-y-4">
-        {recipe.region && (
-          <span className="text-xs font-semibold tracking-wider uppercase text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 inline-block">
-            {recipe.region}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold tracking-wider uppercase text-[#2F4435] bg-[#E3EBE5]/80 px-3 py-1 rounded-full border border-[#4A6B53]/25 inline-block">
+            {CATEGORY_LABELS[recipe.category]}
           </span>
-        )}
+
+          {recipe.region && (
+            <span className="text-xs font-semibold tracking-wider uppercase text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 inline-block">
+              {recipe.region}
+            </span>
+          )}
+        </div>
 
         <h1 className="font-serif text-3xl sm:text-5xl text-stone-900 tracking-tight leading-tight break-words">
           {recipe.title}
