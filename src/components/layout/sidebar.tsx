@@ -2,18 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, BookOpen, Bookmark, PlusCircle } from "lucide-react";
+import {
+  LayoutGrid,
+  BookOpen,
+  Bookmark,
+  FolderHeart,
+  PlusCircle,
+} from "lucide-react";
 
 interface SidebarProps {
   isAuthenticated: boolean;
   myRecipesCount?: number;
   favoritesCount?: number;
+  collectionsCount?: number;
 }
 
 export function Sidebar({
   isAuthenticated,
   myRecipesCount = 0,
   favoritesCount = 0,
+  collectionsCount = 0,
 }: SidebarProps) {
   const pathname = usePathname();
 
@@ -39,6 +47,13 @@ export function Sidebar({
       public: false,
     },
     {
+      label: "Mis colecciones",
+      href: "/mis-colecciones",
+      icon: FolderHeart,
+      count: collectionsCount,
+      public: false,
+    },
+    {
       label: "Añadir receta",
       href: "/recetas/nueva",
       icon: PlusCircle,
@@ -58,7 +73,10 @@ export function Sidebar({
         <div className="px-3 py-2.5 flex items-center gap-2 overflow-x-auto">
           {visibleItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
 
             return (
               <Link
@@ -95,7 +113,10 @@ export function Sidebar({
             <nav className="space-y-2.5">
               {visibleItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.href;
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
 
                 return (
                   <Link

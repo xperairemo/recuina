@@ -32,7 +32,7 @@ export default async function RootLayout({
 
   const stats = userId
     ? await RecipeService.getUserStats(userId)
-    : { myRecipesCount: 0, favoritesCount: 0 };
+    : { myRecipesCount: 0, favoritesCount: 0, collectionsCount: 0 };
 
   return (
     <html lang="es">
@@ -45,6 +45,7 @@ export default async function RootLayout({
             isAuthenticated={!!userId}
             myRecipesCount={stats.myRecipesCount}
             favoritesCount={stats.favoritesCount}
+            collectionsCount={stats.collectionsCount}
           />
           <div className="flex-1 flex flex-col min-w-0 gap-2 p-2 lg:gap-4 lg:p-0">
             <main className="flex-1 bg-white/60 border border-[#E7E2DA] rounded-2xl lg:rounded-3xl shadow-xs overflow-hidden">
