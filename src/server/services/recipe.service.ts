@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { RecipeInput } from "@/lib/validations/recipe";
 import { RecipeCardItem, RecipeFiltersQuery, RecipeWithDetails } from "@/types/recipe.types";
-import { Difficulty, Prisma } from "@prisma/client";
+import { Category, Difficulty, Prisma } from "@prisma/client";
 import { NotificationService } from "@/server/services/notification.service";
 
 export class RecipeService {
@@ -24,6 +24,10 @@ export class RecipeService {
 
     if (filters?.difficulty) {
       where.difficulty = filters.difficulty;
+    }
+
+    if (filters?.category) {
+      where.category = filters.category;
     }
 
     if (filters?.ingredients && filters.ingredients.length > 0) {
@@ -278,16 +282,24 @@ export class RecipeService {
     return { isFavorite: true };
   }
 
-  static async getUserStats(userId: string): Promise<{ myRecipesCount: number; favoritesCount: number }> {
-    const [myRecipesCount, favoritesCount] = await Promise.all([
-      prisma.recipe.count({
-        where: { authorId: userId },
-      }),
-      prisma.favorite.count({
-        where: { userId },
-      }),
-    ]);
-    return { myRecipesCount, favoritesCount };
+  static async getUserStats(userId: string): Promise<{
+    myRecipesCount: number;
+    favoritesCount: number;
+    collectionsCount: number;
+  }> {
+    const [myRecipesCount, favoritesCount, collectionsCount] =
+      await Promise.all([
+        prisma.recipe.count({
+          where: { authorId: userId },
+        }),
+        prisma.favorite.count({
+          where: { userId },
+        }),
+        prisma.collection.count({
+          where: { userId },
+        }),
+      ]);
+    return { myRecipesCount, favoritesCount, collectionsCount };
   }
 
   static async createRecipe(authorId: string, data: RecipeInput): Promise<RecipeWithDetails> {
@@ -299,6 +311,7 @@ export class RecipeService {
         cookTime: data.cookTime ?? null,
         servings: data.servings,
         difficulty: data.difficulty as Difficulty,
+        category: data.category as Category,
         region: data.region || null,
         familyStory: data.familyStory || null,
         imageUrl: data.imageUrl || null,
@@ -370,6 +383,7 @@ export class RecipeService {
         cookTime: data.cookTime ?? null,
         servings: data.servings,
         difficulty: data.difficulty as Difficulty,
+        category: data.category as Category,
         region: data.region || null,
         familyStory: data.familyStory || null,
         imageUrl: data.imageUrl || null,

@@ -1,4 +1,4 @@
-import { Difficulty, Prisma } from "@prisma/client";
+import { Category, Difficulty, Prisma } from "@prisma/client";
 import { RecipeInput } from "@/lib/validations/recipe";
 
 export type { RecipeInput, IngredientInput, StepInput } from "@/lib/validations/recipe";
@@ -52,6 +52,7 @@ export interface RecipeFiltersQuery {
   search?: string;
   region?: string;
   difficulty?: Difficulty;
+  category?: Category;
   maxTotalTime?: number; // prepTime + (cookTime || 0)
   ingredients?: string[];
 }
