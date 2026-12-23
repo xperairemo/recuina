@@ -173,7 +173,12 @@ export function NotificationBell({
         type="button"
         onClick={handleToggle}
         aria-label="Notificaciones"
-        className="relative w-9 h-9 rounded-full flex items-center justify-center border border-[#E7E2DA] bg-white hover:bg-[#F4F0EB] text-[#23211E] transition-colors cursor-pointer shrink-0"
+        aria-expanded={isOpen}
+        className={`relative w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${
+          isOpen
+            ? "bg-[#E3EBE5] border-[#4A6B53]/40 text-[#2F4435]"
+            : "border-[#E7E2DA] bg-white text-[#23211E] hover:bg-[#E3EBE5] hover:border-[#4A6B53]/40 hover:text-[#2F4435]"
+        }`}
       >
         <Bell className="w-4 h-4 stroke-[2]" />
         {unreadCount > 0 && (
