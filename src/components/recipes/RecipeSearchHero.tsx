@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, Clock, ChefHat, MapPin, X, Plus, Check } from "lucide-react";
+import { Search, Clock, ChefHat, Tag, MapPin, X, Plus, Check } from "lucide-react";
 import { FilterDropdown } from "@/components/recipes/FilterDropdown";
+import { CATEGORY_LABELS, CATEGORY_VALUES } from "@/lib/validations/recipe";
 
 interface RecipeSearchHeroProps {
   userName?: string | null;
@@ -25,6 +26,11 @@ const DIFFICULTY_OPTIONS = [
   { value: "DIFICIL", label: "Difícil" },
 ];
 
+const CATEGORY_OPTIONS = CATEGORY_VALUES.map((cat) => ({
+  value: cat,
+  label: CATEGORY_LABELS[cat],
+}));
+
 export function RecipeSearchHero({
   userName,
   availableRegions,
@@ -43,6 +49,7 @@ export function RecipeSearchHero({
     ? searchParams.get("ingredients")!.split(",").filter(Boolean)
     : [];
   const selectedDifficulty = searchParams.get("difficulty") ?? "";
+  const selectedCategory = searchParams.get("category") ?? "";
   const selectedRegion = searchParams.get("region") ?? "";
   const selectedMaxTime = searchParams.get("maxTime") ?? "";
 
@@ -98,6 +105,7 @@ export function RecipeSearchHero({
     searchParams.get("search") ||
       selectedIngredients.length > 0 ||
       selectedDifficulty ||
+      selectedCategory ||
       selectedRegion ||
       selectedMaxTime
   );
@@ -213,7 +221,6 @@ export function RecipeSearchHero({
                   value={ingredientQuery}
                   onFocus={() => setIsIngredientListOpen(true)}
                   onBlur={() => {
-                    // Pequeño retardo para permitir hacer clic en una opción antes de cerrar
                     setTimeout(() => setIsIngredientListOpen(false), 150);
                   }}
                   onChange={(e) => {
@@ -266,8 +273,8 @@ export function RecipeSearchHero({
         </div>
       </div>
 
-      {/* Barra de filtros secundarios en hoja verde adaptable */}
-      <div className="flex w-full sm:w-auto sm:inline-flex flex-wrap items-center justify-center sm:justify-start gap-2.5 rounded-2xl bg-[#E3EBE5]/75 border border-[#4A6B53]/30 p-2.5 shadow-2xs">
+      {/* Barra de filtros secundarios en hoja verde (2x2 en móvil, fila en escritorio) */}
+      <div className="grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto rounded-2xl bg-[#E3EBE5]/75 border border-[#4A6B53]/30 p-2.5 shadow-2xs">
         <FilterDropdown
           label="Tiempo"
           value={selectedMaxTime}
@@ -285,6 +292,14 @@ export function RecipeSearchHero({
         />
 
         <FilterDropdown
+          label="Categoría"
+          value={selectedCategory}
+          options={CATEGORY_OPTIONS}
+          icon={<Tag className="w-4 h-4" />}
+          onChange={(value) => updateUrlParams({ category: value })}
+        />
+
+        <FilterDropdown
           label="Región"
           value={selectedRegion}
           options={regionOptions}
@@ -292,11 +307,11 @@ export function RecipeSearchHero({
           onChange={(value) => updateUrlParams({ region: value })}
         />
 
-        {hasActiveFilters && (
+       {hasActiveFilters && (
           <button
             type="button"
             onClick={clearAllFilters}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#C86D51] hover:bg-[#C86D51]/10 transition-colors cursor-pointer"
+            className="col-span-2 sm:col-span-1 w-fit justify-self-center sm:w-auto sm:justify-self-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium text-[#C86D51] bg-[#FDF6F3] hover:bg-[#C86D51]/15 border border-[#C86D51]/35 transition-colors cursor-pointer whitespace-nowrap"
           >
             <X className="w-3.5 h-3.5" />
             Limpiar filtros

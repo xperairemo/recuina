@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { Difficulty } from "@prisma/client";
+import { Category, Difficulty } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { RecipeCard } from "@/components/recipes/RecipeCard";
 import { RecipeSearchHero } from "@/components/recipes/RecipeSearchHero";
 import { RecipeService } from "@/server/services/recipe.service";
+import { CATEGORY_VALUES } from "@/lib/validations/recipe";
 
 interface HomePageProps {
   searchParams: Promise<{
     search?: string;
     region?: string;
     difficulty?: string;
+    category?: string;
     maxTime?: string;
     ingredients?: string;
   }>;
@@ -33,6 +35,12 @@ export default async function Home({ searchParams }: HomePageProps) {
     ? (resolvedParams.difficulty as Difficulty)
     : undefined;
 
+  const category = CATEGORY_VALUES.includes(
+    resolvedParams.category as (typeof CATEGORY_VALUES)[number]
+  )
+    ? (resolvedParams.category as Category)
+    : undefined;
+
   const maxTotalTime = resolvedParams.maxTime
     ? Number(resolvedParams.maxTime)
     : undefined;
@@ -45,6 +53,7 @@ export default async function Home({ searchParams }: HomePageProps) {
     resolvedParams.search ||
       resolvedParams.region ||
       difficulty ||
+      category ||
       maxTotalTime ||
       (ingredients && ingredients.length > 0)
   );
@@ -54,6 +63,7 @@ export default async function Home({ searchParams }: HomePageProps) {
       search: resolvedParams.search,
       region: resolvedParams.region,
       difficulty,
+      category,
       maxTotalTime: Number.isNaN(maxTotalTime) ? undefined : maxTotalTime,
       ingredients,
     }),

@@ -67,14 +67,14 @@ export function FilterDropdown({
   };
 
   return (
-    <div ref={containerRef} className="relative inline-block">
+    <div ref={containerRef} className="relative w-full sm:w-auto sm:inline-block">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={`Filtrar por ${label.toLowerCase()}`}
-        className={`inline-flex items-center gap-2 pl-3.5 pr-3 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+        className={`w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-2 pl-3.5 pr-3 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
           isActive
             ? "bg-[#E3EBE5] border-[#4A6B53]/40 text-[#2F4435]"
             : isOpen
@@ -82,12 +82,14 @@ export function FilterDropdown({
             : "bg-white border-[#E7E2DA] text-[#23211E] hover:border-stone-300"
         }`}
       >
-        <span className={isActive ? "text-[#2F4435]" : "text-[#6B665F]"}>
-          {icon}
+        <span className="inline-flex items-center gap-2 min-w-0">
+          <span className={`shrink-0 ${isActive ? "text-[#2F4435]" : "text-[#6B665F]"}`}>
+            {icon}
+          </span>
+          <span className="truncate">{selectedOption ? selectedOption.label : label}</span>
         </span>
-        <span>{selectedOption ? selectedOption.label : label}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
             isOpen ? "rotate-180 text-[#2F4435]" : "text-[#6B665F]"
           }`}
         />
