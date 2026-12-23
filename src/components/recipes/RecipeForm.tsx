@@ -8,7 +8,12 @@ import {
   updateRecipeAction,
   uploadRecipeImageAction,
 } from "@/server/actions/recipe.actions";
-import { RecipeInput } from "@/lib/validations/recipe";
+import {
+  CATEGORY_LABELS,
+  CATEGORY_VALUES,
+  CategoryValue,
+  RecipeInput,
+} from "@/lib/validations/recipe";
 import { compressRecipeImage } from "@/lib/image-compressor";
 
 type FormErrors = Record<string, string[]>;
@@ -21,6 +26,7 @@ export type RecipeFormInitialData = {
   cookTime: number | null;
   servings: number | null;
   difficulty: "FACIL" | "MEDIA" | "DIFICIL";
+  category: CategoryValue;
   region: string | null;
   familyStory: string | null;
   imageUrl: string | null;
@@ -61,6 +67,9 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
   );
   const [difficulty, setDifficulty] = useState<"FACIL" | "MEDIA" | "DIFICIL">(
     initialData?.difficulty ?? "FACIL"
+  );
+  const [category, setCategory] = useState<CategoryValue>(
+    initialData?.category ?? "OTROS"
   );
   const [region, setRegion] = useState(initialData?.region ?? "");
   const [familyStory, setFamilyStory] = useState(
@@ -230,6 +239,7 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
         cookTime: cookTime === "" ? null : Number(cookTime),
         servings: servings === "" ? null : Number(servings),
         difficulty,
+        category,
         region: region || null,
         familyStory: familyStory || null,
         imageUrl: finalImageUrl,
@@ -473,21 +483,44 @@ export function RecipeForm({ initialData }: RecipeFormProps) {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">
-              Región o Comarca
-            </label>
-            <input
-              type="text"
-              maxLength={100}
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
-              placeholder="Ej. Els Ports, La Plana, L'Alcoià..."
-              className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
-            />
-            {fieldErrors.region && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.region[0]}</p>
-            )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">
+                Categoría *
+              </label>
+              <select
+                required
+                value={category}
+                onChange={(e) => setCategory(e.target.value as CategoryValue)}
+                className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm bg-white"
+              >
+                {CATEGORY_VALUES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {CATEGORY_LABELS[cat]}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.category && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.category[0]}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">
+                Región o Comarca
+              </label>
+              <input
+                type="text"
+                maxLength={100}
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                placeholder="Ej. Els Ports, La Plana, L'Alcoià..."
+                className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-900/10 focus:border-stone-800 text-sm"
+              />
+              {fieldErrors.region && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.region[0]}</p>
+              )}
+            </div>
           </div>
 
           <div>
