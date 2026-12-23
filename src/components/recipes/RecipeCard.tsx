@@ -3,6 +3,7 @@ import Image from "next/image";
 import { RecipeCardItem } from "@/types/recipe.types";
 import { Difficulty } from "@prisma/client";
 import { FavoriteButton } from "@/components/recipes/FavoriteButton";
+import { CATEGORY_LABELS } from "@/lib/validations/recipe";
 
 interface RecipeCardProps {
   recipe: RecipeCardItem;
@@ -75,11 +76,17 @@ export function RecipeCard({
 
       {/* 2. Cuerpo de la Tarjeta */}
       <div className="flex flex-1 flex-col p-5">
-        {recipe.region && (
-          <p className="mb-1 text-xs font-semibold tracking-wide text-[#C86D51] uppercase">
-            {recipe.region}
-          </p>
-        )}
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+          <span className="inline-block rounded-full border border-[#4A6B53]/25 bg-[#E3EBE5]/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#2F4435] uppercase">
+            {CATEGORY_LABELS[recipe.category]}
+          </span>
+
+          {recipe.region && (
+            <span className="inline-block rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-amber-800 uppercase">
+              {recipe.region}
+            </span>
+          )}
+        </div>
 
         <h3 className="mb-2 line-clamp-1 font-serif text-xl font-bold text-[#23211E] transition-colors group-hover:text-[#4A6B53]">
           <Link href={`/recetas/${recipe.id}`} className="focus:outline-none">
