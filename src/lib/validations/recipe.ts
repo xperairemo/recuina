@@ -14,6 +14,58 @@ export const difficultyEnum = z.enum(["FACIL", "MEDIA", "DIFICIL"], {
   message: "Selecciona una dificultad válida",
 });
 
+export const CATEGORY_VALUES = [
+  "ENTRANTES_TAPAS",
+  "ENSALADAS",
+  "SOPAS_CALDOS",
+  "CREMAS_PURES",
+  "ARROCES_FIDEUAS",
+  "PASTAS",
+  "LEGUMBRES_POTAJES",
+  "VERDURAS_HORTALIZAS",
+  "CARNES_AVES",
+  "PESCADOS_MARISCOS",
+  "HUEVOS_TORTILLAS",
+  "MASAS_PANES",
+  "BOCADILLOS_SANDWICHES",
+  "SALSAS_ALINOS",
+  "GUARNICIONES",
+  "DESAYUNOS_BRUNCH",
+  "POSTRES_REPOSTERIA",
+  "MERMELADAS_CONSERVAS",
+  "BEBIDAS",
+  "OTROS",
+] as const;
+
+export const categoryEnum = z.enum(CATEGORY_VALUES, {
+  message: "Selecciona una categoría válida",
+});
+
+export type CategoryValue = z.infer<typeof categoryEnum>;
+
+export const CATEGORY_LABELS: Record<CategoryValue, string> = {
+  ENTRANTES_TAPAS: "Entrantes y Tapas",
+  ENSALADAS: "Ensaladas",
+  SOPAS_CALDOS: "Sopas y Caldos",
+  CREMAS_PURES: "Cremas y Purés",
+  ARROCES_FIDEUAS: "Arroces y Fideuás",
+  PASTAS: "Pastas",
+  LEGUMBRES_POTAJES: "Legumbres y Potajes",
+  VERDURAS_HORTALIZAS: "Verduras y Hortalizas",
+  CARNES_AVES: "Carnes y Aves",
+  PESCADOS_MARISCOS: "Pescados y Mariscos",
+  HUEVOS_TORTILLAS: "Huevos y Tortillas",
+  MASAS_PANES: "Masas y Panes",
+  BOCADILLOS_SANDWICHES: "Bocadillos y Sándwiches",
+  SALSAS_ALINOS: "Salsas y Aliños",
+  GUARNICIONES: "Guarniciones",
+  DESAYUNOS_BRUNCH: "Desayunos y Brunch",
+  POSTRES_REPOSTERIA: "Postres y Repostería",
+  MERMELADAS_CONSERVAS: "Mermeladas y Conservas",
+  BEBIDAS: "Bebidas y Cócteles",
+  OTROS: "Otros",
+};
+
 export const ingredientSchema = z.object({
   name: z
     .string()
@@ -82,6 +134,7 @@ export const recipeSchema = z.object({
     .optional()
     .nullable(),
   difficulty: difficultyEnum.default("FACIL"),
+  category: categoryEnum,
   region: z
     .string()
     .trim()
