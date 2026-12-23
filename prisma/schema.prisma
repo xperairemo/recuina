@@ -21,6 +21,7 @@ model User {
   sessions           Session[]
   recipes            Recipe[]       @relation("UserRecipes")
   favorites          Favorite[]
+  collections        Collection[]
   comments           Comment[]
   commentLikes       CommentLike[]
   notifications      Notification[] @relation("UserNotifications")
@@ -74,6 +75,29 @@ enum Difficulty {
   DIFICIL
 }
 
+enum Category {
+  ENTRANTES_TAPAS
+  ENSALADAS
+  SOPAS_CALDOS
+  CREMAS_PURES
+  ARROCES_FIDEUAS
+  PASTAS
+  LEGUMBRES_POTAJES
+  VERDURAS_HORTALIZAS
+  CARNES_AVES
+  PESCADOS_MARISCOS
+  HUEVOS_TORTILLAS
+  MASAS_PANES
+  BOCADILLOS_SANDWICHES
+  SALSAS_ALINOS
+  GUARNICIONES
+  DESAYUNOS_BRUNCH
+  POSTRES_REPOSTERIA
+  MERMELADAS_CONSERVAS
+  BEBIDAS
+  OTROS
+}
+
 model Recipe {
   id          String     @id @default(cuid())
   title       String
@@ -82,6 +106,7 @@ model Recipe {
   cookTime    Int? // En minutos (opcional)
   servings    Int? // Número de raciones (opcional)
   difficulty  Difficulty @default(FACIL)
+  category    Category   @default(OTROS)
   imageUrl    String?
   region      String? // Comarca o municipio de origen
   familyStory String?    @db.Text // Contexto o historia familiar
@@ -95,12 +120,14 @@ model Recipe {
   ingredients   Ingredient[]
   steps         Step[]
   favorites     Favorite[]
+  collections   CollectionRecipe[]
   comments      Comment[]
   notifications Notification[]
 
   @@index([authorId])
   @@index([title])
   @@index([difficulty])
+  @@index([category])
   @@map("recipes")
 }
 
@@ -218,4 +245,37 @@ model Notification {
   @@index([userId, isRead])
   @@index([createdAt])
   @@map("notifications")
+}
+
+model Collection {
+  id          String             @id @default(cuid())
+  name        String
+  description String?            @db.Text
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  recipes CollectionRecipe[]
+
+  @@unique([userId, name]) // Evita dos colecciones con el mismo nombre para el mismo usuario
+  @@index([userId])
+  @@map("collections")
+}
+
+model CollectionRecipe {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, recipeId]) // Evita meter la misma receta dos veces en la misma colección
+  @@index([collectionId])
+  @@index([recipeId])
+  @@map("collection_recipes")
 }
