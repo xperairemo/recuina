@@ -412,14 +412,15 @@ export class RecipeService {
 
   static async deleteRecipe(
     recipeId: string,
-    authorId: string
+    authorId: string,
+    isAdmin = false
   ): Promise<{ deleted: boolean; imageUrl: string | null }> {
     const recipe = await prisma.recipe.findUnique({
       where: { id: recipeId },
       select: { authorId: true, imageUrl: true },
     });
 
-    if (!recipe || recipe.authorId !== authorId) {
+    if (!recipe || (recipe.authorId !== authorId && !isAdmin)) {
       return { deleted: false, imageUrl: null };
     }
 

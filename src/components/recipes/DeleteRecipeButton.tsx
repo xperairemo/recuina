@@ -1,18 +1,22 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { deleteRecipeAction } from "@/server/actions/recipe.actions";
 
 interface DeleteRecipeButtonProps {
   recipeId: string;
   recipeTitle: string;
+  redirectTo?: string;
 }
 
 export function DeleteRecipeButton({
   recipeId,
   recipeTitle,
+  redirectTo,
 }: DeleteRecipeButtonProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const handleDelete = () => {
@@ -23,7 +27,12 @@ export function DeleteRecipeButton({
 
     startTransition(async () => {
       const result = await deleteRecipeAction(recipeId);
-      if (!result.success && result.message) {
+      if (result.success) {
+        if (redirectTo) {
+          router.push(redirectTo);
+          router.refresh();
+        }
+      } else if (result.message) {
         alert(result.message);
       }
     });

@@ -5,7 +5,7 @@ import { recipeSchema, RecipeInput } from "@/lib/validations/recipe";
 import { RecipeService } from "@/server/services/recipe.service";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase";
-import { commentSchema } from "@/lib/validations/comment"
+import { commentSchema } from "@/lib/validations/comment";
 
 export type ActionResponse<T = unknown> = {
   success: boolean;
@@ -147,7 +147,12 @@ export async function deleteRecipeAction(
       };
     }
 
-    const result = await RecipeService.deleteRecipe(recipeId, userId);
+    const isAdmin =
+      Boolean(process.env.ADMIN_EMAIL) &&
+      session?.user?.email?.toLowerCase() ===
+        process.env.ADMIN_EMAIL?.toLowerCase();
+
+    const result = await RecipeService.deleteRecipe(recipeId, userId, isAdmin);
 
     if (!result.deleted) {
       return {

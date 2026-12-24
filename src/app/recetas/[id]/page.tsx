@@ -8,6 +8,7 @@ import { CollectionService } from "@/server/services/collection.service";
 import { FavoriteButton } from "@/components/recipes/FavoriteButton";
 import { CommentSection } from "@/components/recipes/CommentSection";
 import { BackToSearchButton } from "@/components/recipes/BackToSearchButton";
+import { DeleteRecipeButton } from "@/components/recipes/DeleteRecipeButton";
 import { SaveToCollectionButton } from "@/components/collections/SaveToCollectionButton";
 import { CATEGORY_LABELS } from "@/lib/validations/recipe";
 
@@ -36,6 +37,10 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
 
   const isFavorite = favoriteIds.includes(recipe.id);
   const isAuthor = Boolean(userId && recipe.authorId === userId);
+  const isAdmin =
+    Boolean(process.env.ADMIN_EMAIL) &&
+    session?.user?.email?.toLowerCase() ===
+      process.env.ADMIN_EMAIL?.toLowerCase();
 
   const simpleCollections = userCollections.map((c) => ({
     id: c.id,
@@ -119,6 +124,14 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
                 <Pencil className="w-4 h-4" />
                 <span>Editar receta</span>
               </Link>
+            )}
+
+            {(isAuthor || isAdmin) && (
+              <DeleteRecipeButton
+                recipeId={recipe.id}
+                recipeTitle={recipe.title}
+                redirectTo="/"
+              />
             )}
 
             <SaveToCollectionButton
