@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import { logoutAction } from "@/server/actions/auth.actions";
 
 interface LogoutButtonProps {
@@ -14,12 +15,14 @@ export function LogoutButton({ className }: LogoutButtonProps) {
     >
       <button
         type="submit"
+        title="Cerrar sesión"
+        aria-label="Cerrar sesión"
         className={
           className ??
-          "px-4 py-2 text-sm font-medium text-white bg-[#C86D51] hover:bg-[#B55B40] rounded-xl transition-colors shadow-sm cursor-pointer whitespace-nowrap"
+          "w-9 h-9 rounded-full flex items-center justify-center border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:border-rose-300 hover:text-rose-700 active:bg-rose-200 active:scale-95 transition-all cursor-pointer shrink-0"
         }
       >
-        Cerrar sesión
+        <LogOut className="w-4 h-4 stroke-[2]" />
       </button>
     </form>
   );
