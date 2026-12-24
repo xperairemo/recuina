@@ -19,9 +19,12 @@ export function DeleteRecipeButton({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const handleDelete = () => {
+  const handleDelete = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
     const confirmed = window.confirm(
-      `¿Seguro que quieres eliminar "${recipeTitle}"? Esta acción no se puede deshacer.`
+      `¿Seguro que quieres eliminar "${recipeTitle}"?\n\nEsta acción borrará la receta y su imagen de forma permanente.`
     );
     if (!confirmed) return;
 

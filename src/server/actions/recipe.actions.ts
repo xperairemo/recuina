@@ -161,6 +161,13 @@ export async function deleteRecipeAction(
       };
     }
 
+    console.log("[DELETE RECIPE]", {
+      recipeId,
+      deletedBy: session.user.email,
+      isAdmin,
+      at: new Date().toISOString(),
+    });
+
     // Si la receta tenía imagen en Supabase Storage, la eliminamos para no dejar huérfanos
     if (result.imageUrl && result.imageUrl.includes("/recipe-images/")) {
       const storagePath = result.imageUrl.split("/recipe-images/")[1];
