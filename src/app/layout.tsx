@@ -40,7 +40,7 @@ export default async function RootLayout({
         className={`${fontSans.variable} ${fontSerif.variable} font-sans antialiased min-h-screen flex flex-col bg-[#FAF8F5] text-[#23211E]`}
       >
         <Header />
-        <div className="flex-1 flex flex-col lg:flex-row lg:gap-4 lg:p-4">
+        <div className="flex-1 flex flex-col lg:flex-row lg:gap-4 lg:p-4 min-w-0 overflow-x-hidden lg:overflow-x-visible">
           <Sidebar
             isAuthenticated={!!userId}
             myRecipesCount={stats.myRecipesCount}

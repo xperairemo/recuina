@@ -68,7 +68,7 @@ export function Sidebar({
       {/* Navegación móvil y ventana estrecha (hoja redondeada en 1 sola fila con scroll) */}
       <nav
         aria-label="Navegación móvil"
-        className="lg:hidden mx-2 mt-2 border border-[#E7E2DA] bg-[#F4F0EB]/80 rounded-2xl shadow-xs overflow-hidden"
+        className="lg:hidden min-w-0 max-w-full mx-2 mt-2 border border-[#E7E2DA] bg-[#F4F0EB]/80 rounded-2xl shadow-xs overflow-hidden"
       >
         <div className="px-3 py-2.5 flex items-center gap-2 overflow-x-auto">
           {visibleItems.map((item) => {
@@ -102,7 +102,7 @@ export function Sidebar({
       {/* Sidebar flotante en escritorio (260px) */}
       <aside
         aria-label="Menú principal"
-        className="hidden lg:flex flex-col w-[260px] shrink-0 border border-[#E7E2DA] bg-[#F4F0EB]/70 rounded-3xl shadow-xs p-5 lg:self-start lg:sticky lg:top-24"
+        className="hidden lg:flex flex-col w-[260px] shrink-0 border border-[#E7E2DA] bg-[#F4F0EB]/70 rounded-3xl shadow-xs p-5 lg:self-start lg:sticky lg:top-[102px]"
       >
         <div className="space-y-6">
           <div>
